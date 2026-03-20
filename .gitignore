@@ -3,3 +3,23 @@
 
 # Local secrets (never commit)
 .zshrc.local
+
+# Gemini/Antigravity — ephemeral & auto-generated (do NOT track)
+gemini/.gemini/antigravity/.env
+gemini/.gemini/antigravity/brain/
+gemini/.gemini/antigravity/knowledge/
+gemini/.gemini/antigravity/conversations/
+gemini/.gemini/antigravity/browser_recordings/
+gemini/.gemini/antigravity/html_artifacts/
+gemini/.gemini/antigravity/code_tracker/
+gemini/.gemini/antigravity/context_state/
+gemini/.gemini/antigravity/annotations/
+gemini/.gemini/antigravity/implicit/
+gemini/.gemini/antigravity/playground/
+gemini/.gemini/antigravity/prompting/
+gemini/.gemini/antigravity/scratch/
+gemini/.gemini/antigravity/.shared/
+gemini/.gemini/antigravity/installation_id
+gemini/.gemini/antigravity/user_settings.pb
+gemini/.gemini/antigravity/browserAllowlist.txt
+gemini/.gemini/antigravity/browserOnboardingStatus.txt

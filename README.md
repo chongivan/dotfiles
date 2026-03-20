@@ -10,6 +10,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 | `p10k` | `.p10k.zsh` | Powerlevel10k prompt theme |
 | `git` | `.gitconfig` | Git user, aliases, LFS |
 | `mise` | `.config/mise/config.toml` | Runtime versions (node, python, etc.) |
+| `gemini` | `.gemini/` | Antigravity global workflows, skills, MCP config, rules |
 
 ## Setup on a new machine
 
@@ -22,7 +23,7 @@ git clone git@github.com:chongivan/dotfiles.git ~/.dotfiles
 
 # 3. Stow all packages
 cd ~/.dotfiles
-stow zsh p10k git mise
+stow zsh p10k git mise gemini
 ```
 
 ## Managing
