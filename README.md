@@ -18,7 +18,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 brew install stow
 
 # 2. Clone this repo
-git clone git@github.com:YOUR_USERNAME/dotfiles.git ~/.dotfiles
+git clone git@github.com:chongivan/dotfiles.git ~/.dotfiles
 
 # 3. Stow all packages
 cd ~/.dotfiles
