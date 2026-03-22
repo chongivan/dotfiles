@@ -91,6 +91,26 @@ Ask: **"Sound good, or do you want to override this to [skill/workflow]?"**
 
 Wait for confirmation before proceeding.
 
+### Name the Child
+
+After the type is confirmed, suggest **5 name options** based on the purpose:
+
+- For **workflows**: short, lowercase, hyphenated slash-command names (e.g., `deploy-check`, `db-migrate`, `test-api`)
+- For **skills**: kebab-case directory names (e.g., `api-testing`, `cloudflare-deploy`, `react-components`)
+
+Present them as a numbered list:
+
+```
+📝 Pick a name (or type your own):
+1. deploy-check
+2. deploy-verify
+3. pre-deploy
+4. deploy-audit
+5. deployment-qa
+```
+
+Wait for the user to pick a number or provide a custom name.
+
 ---
 
 ## Step 3 — Ask About Self-Improvement
