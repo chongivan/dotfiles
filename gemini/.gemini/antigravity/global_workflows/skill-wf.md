@@ -289,6 +289,8 @@ If **no**, skip to main instructions. If **yes**:
 
 3. **Ask**: "Want to review the file, or shall I make any tweaks?"
 
+4. **Suggest**: "Run `/dotfiles-stow-check` to verify the new file is properly symlinked in your dotfiles repo."
+
 ---
 
 ## Rules
