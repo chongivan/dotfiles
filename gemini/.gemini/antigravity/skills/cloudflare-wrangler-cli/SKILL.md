@@ -1,0 +1,183 @@
+---
+name: cloudflare-wrangler-cli
+description: Expert guidance for managing Cloudflare Workers, Pages, D1, KV, R2, and other services via the Wrangler CLI. Auto-activates when working on Cloudflare projects or when deployment, database, storage, or infrastructure tasks are detected.
+---
+
+# Wrangler CLI — Cloudflare
+
+> Manage Cloudflare infrastructure directly via `wrangler` commands.
+
+## When to Use
+
+- Deploying Workers or Pages projects
+- Managing D1 databases (create, migrate, query)
+- Managing KV namespaces, R2 buckets, Queues
+- Setting secrets or environment variables
+- Tailing logs or debugging live Workers
+- Checking auth status or account info
+- **Auditing / listing what exists on the account**
+
+## Prerequisites
+
+- Authenticated via `wrangler login` (OAuth token stored locally)
+- Verify with: `npx wrangler whoami`
+- Config file: `wrangler.toml` or `wrangler.jsonc` in project root
+
+## ⚠️ Account Audit Checklist (MANDATORY)
+
+**When the user asks to "check", "list", "audit", or "see what's on" their Cloudflare account, run ALL of these commands — no project directory needed.**
+
+First, get account ID and auth token:
+
+```bash
+npx wrangler whoami                  # get ACCOUNT_ID from output
+CF_TOKEN=$(npx wrangler auth token)  # extract current auth token (works since wrangler v3.99+)
+```
+
+Then run every one of these:
+
+```bash
+# 1. WORKERS (no native list command — use CF API)
+curl -s -H "Authorization: Bearer $CF_TOKEN" \
+  "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/workers/scripts" \
+  | jq '.result[] | {id, created_on, modified_on}'
+
+# 2. PAGES PROJECTS
+npx wrangler pages project list
+
+# 3. D1 DATABASES
+npx wrangler d1 list
+
+# 4. KV NAMESPACES
+npx wrangler kv namespace list
+
+# 5. R2 BUCKETS
+npx wrangler r2 bucket list
+
+# 6. QUEUES
+npx wrangler queues list
+
+# 7. WORKFLOWS
+npx wrangler workflows list
+```
+
+> **Why curl for Workers?** Wrangler has NO `workers list` command. `deployments list` only works inside a project directory. The CF API endpoint is the only way to list ALL Workers account-wide.
+
+**Present results as a summary table:**
+
+| Resource | Count | Names |
+|----------|-------|-------|
+| Workers | N | name1, name2 |
+| Pages | N | ... |
+| D1 | N | ... |
+| KV | N | ... |
+| R2 | N | ... |
+| Queues | N | ... |
+
+## Command Reference
+
+### Auth & Info
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler whoami` | Show logged-in account + permissions |
+| `npx wrangler login` | Authenticate via browser OAuth |
+| `npx wrangler logout` | Clear stored credentials |
+
+### Workers
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler deploy` | Deploy Worker to production |
+| `npx wrangler deployments list` | List deployment history for current Worker |
+| `npx wrangler rollback` | Roll back to previous deployment |
+| `npx wrangler tail` | Stream live logs from deployed Worker |
+| `npx wrangler dev` | Start local dev server (Miniflare) |
+| `npx wrangler dev --remote` | Dev against real Cloudflare services |
+| `npx wrangler types` | Generate TypeScript types from bindings config |
+
+### Pages
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler pages project list` | List Pages projects |
+| `npx wrangler pages deploy <DIR>` | Deploy static site |
+| `npx wrangler pages dev <DIR>` | Local Pages dev server |
+
+### D1 (SQL Database)
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler d1 list` | List all D1 databases |
+| `npx wrangler d1 create <NAME>` | Create new database |
+| `npx wrangler d1 info <NAME>` | Show database details |
+| `npx wrangler d1 execute <NAME> --command "<SQL>"` | Run SQL query |
+| `npx wrangler d1 execute <NAME> --file <FILE>` | Run SQL from file |
+| `npx wrangler d1 migrations create <DB> <NAME>` | Create migration |
+| `npx wrangler d1 migrations apply <DB>` | Apply pending migrations |
+| `npx wrangler d1 migrations apply <DB> --remote` | Apply to production |
+
+### KV (Key-Value Store)
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler kv namespace list` | List namespaces |
+| `npx wrangler kv namespace create <NAME>` | Create namespace |
+| `npx wrangler kv key put <KEY> <VALUE> --namespace-id <ID>` | Write key |
+| `npx wrangler kv key get <KEY> --namespace-id <ID>` | Read key |
+| `npx wrangler kv key list --namespace-id <ID>` | List keys |
+
+### R2 (Object Storage)
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler r2 bucket list` | List buckets |
+| `npx wrangler r2 bucket create <NAME>` | Create bucket |
+| `npx wrangler r2 object get <BUCKET>/<KEY>` | Download object |
+| `npx wrangler r2 object put <BUCKET>/<KEY> --file <FILE>` | Upload object |
+
+### Secrets
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler secret put <NAME>` | Set secret (prompts for value) |
+| `npx wrangler secret list` | List secret names |
+| `npx wrangler secret delete <NAME>` | Remove secret |
+
+### Queues
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler queues list` | List queues |
+| `npx wrangler queues create <NAME>` | Create queue |
+| `npx wrangler queues delete <NAME>` | Delete queue |
+
+## Best Practices (2026)
+
+1. **Keep `compatibility_date` current** — set to today's date for new projects, update regularly
+2. **Use bindings, not REST APIs** — bindings are in-process, no network hops or auth overhead
+3. **Generate types with `wrangler types`** — catches config-code mismatches at compile time
+4. **Never store secrets in code** — use `wrangler secret put` for encrypted env vars
+5. **Stream large payloads** — use `TransformStream`/`pipeTo` to stay within 128 MB memory limit
+6. **Avoid global mutable state** — isolates are reused across requests, module-level vars leak
+7. **Always `await` or `waitUntil` promises** — floating promises cause silent bugs
+8. **Use `wrangler tail` post-deploy** — stream live logs to verify behavior
+9. **Separate staging/production** — use environment-specific configs in wrangler.jsonc
+
+## Common Pitfalls
+
+- **Forgetting Workers when listing resources**: Always run `deployments list` — Workers are the #1 resource
+- **Auth fails silently**: Run `wrangler logout && wrangler login` to re-auth
+- **Wrong account_id**: Verify it matches your dashboard → Workers & Pages → Account Details
+- **`wrangler: not found` in CI**: Use `npx wrangler` or ensure it's in `devDependencies`
+- **Local .env vs dashboard vars**: CLI reads `.dev.vars`, dashboard deployments use dashboard-configured vars
+- **D1 local vs remote**: `--remote` flag needed to target production D1, without it you hit local SQLite
+
+## Rules
+
+1. Always use `npx wrangler` (not global install) to match project's pinned version
+2. **When listing account resources, ALWAYS run the full audit checklist — never skip Workers**
+3. Never run destructive D1 commands (`DROP`, `DELETE`) on `--remote` without user confirmation
+4. Always confirm before `wrangler deploy` to production
+5. Check `wrangler whoami` before any operations if auth status is uncertain
+6. Present resource listings as a summary table with Resource, Count, and Names columns

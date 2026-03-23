@@ -4,7 +4,7 @@ description: scaffold a new skill or workflow from a plain-language description 
 
 ## Overview
 
-When the user invokes `/skill-wf`, guide them through creating either a new **skill** (in `~/.gemini/antigravity/skills/`) or a new **workflow** (in `~/.gemini/antigravity/global_workflows/`). The workflow auto-classifies which type to create, explains why, and optionally enriches the output with web research.
+When the user invokes `/ag-skill-workflow-create`, guide them through creating either a new **skill** (in `~/.gemini/antigravity/skills/`) or a new **workflow** (in `~/.gemini/antigravity/global_workflows/`). The workflow auto-classifies which type to create, explains why, and optionally enriches the output with web research.
 
 ---
 
