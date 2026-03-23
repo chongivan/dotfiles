@@ -1,12 +1,12 @@
 ---
-description: audit dotfiles symlinks — verify every tracked file in the stow repo is properly symlinked to its target location
+description: audit dotfiles symlinks and security — verify symlinks, scan for secrets, and check .gitignore coverage
 ---
 
 // turbo-all
 
 ## Overview
 
-Verify that every file tracked in `~/.dotfiles` (the GNU Stow repo) is correctly symlinked to its target location in `~`. Uses the repo's `.gitignore` as the source of truth for what should NOT be symlinked (ephemeral/auto-generated files).
+Verify that every file tracked in `~/.dotfiles` (the GNU Stow repo) is correctly symlinked to its target location in `~`, **and** scan all tracked files for accidentally committed secrets. Uses the repo's `.gitignore` as the source of truth for what should NOT be symlinked (ephemeral/auto-generated files).
 
 ## Step 1 — Discover Stow Packages
 
@@ -45,7 +45,91 @@ For each package directory (e.g., `~/.dotfiles/zsh/`):
    find ~/<target_area> -maxdepth 2 -type l ! -exec test -e {} \; -print
    ```
 
-## Step 3 — Report
+## Step 3 — Security Audit
+
+Scan all tracked files for accidentally committed secrets. Run each check as a **separate, simple command** — do NOT chain them into one giant command (they hang).
+
+### 3a. Sensitive file extensions
+
+Check if any tracked files have dangerous extensions:
+```
+git -C ~/.dotfiles ls-files | grep -iE '\.(env|key|pem|p12|pfx|credentials|secret)$'
+```
+
+### 3b. Private key blocks
+
+Scan for embedded private keys:
+```
+git -C ~/.dotfiles grep -rl 'BEGIN.*PRIVATE KEY' -- '*.json' '*.toml' '*.zsh*' '*.sh' '*.cfg' '*.conf'
+```
+
+### 3c. Hardcoded tokens and credentials
+
+Scan non-markdown config files for secrets. Run **one grep per file type** to avoid hangs:
+```
+git -C ~/.dotfiles grep -inE '(token|password|secret|credential)\s*[:=]\s*["'"'"'][A-Za-z0-9]' -- '*.json'
+git -C ~/.dotfiles grep -inE '(token|password|secret|credential)\s*[:=]\s*["'"'"'][A-Za-z0-9]' -- '*.toml'
+```
+
+### 3d. Cloud provider credential patterns
+
+Check for known credential formats (AWS, GCP, OpenAI, etc.):
+```
+git -C ~/.dotfiles grep -nE 'AKIA[0-9A-Z]{16}' .
+git -C ~/.dotfiles grep -nE 'AIza[0-9A-Za-z_-]{35}' .
+git -C ~/.dotfiles grep -nE 'sk-[a-zA-Z0-9]{20,}' .
+```
+
+### 3e. Shell exports with inline secrets
+
+Check `.zshrc`, `.zprofile`, and other shell files for hardcoded exports:
+```
+grep -nE 'export\s+\w*(KEY|TOKEN|SECRET|PASSWORD)\w*=\s*[^$]' ~/.dotfiles/zsh/.zshrc ~/.dotfiles/zsh/.zprofile
+```
+Ignore lines that reference `$` (environment variable references are fine — only flag literal values).
+
+### 3f. Git history for deleted secrets
+
+Check if any sensitive files were ever committed and then removed:
+```
+git -C ~/.dotfiles log --all --diff-filter=D --name-only --format="" -- '*.env' '*.key' '*.pem' '*.secret'
+```
+
+### 3g. .gitignore coverage check
+
+Verify the `.gitignore` covers these essential patterns (flag any that are missing):
+- `.env` files
+- SSH keys (`id_*`, `*.pem`, `*.key`)
+- History files (`*_history`, `*history`)
+- Local override files (`*.local` or `.zshrc.local`)
+- Session/cookie data
+- `.DS_Store`
+
+### Security Report
+
+Present results as:
+
+```
+## 🔒 Security Audit
+
+| Check | Result |
+|-------|--------|
+| Sensitive file extensions | ✅ None / 🚨 Found: [list] |
+| Private key blocks | ✅ None / 🚨 Found: [list] |
+| Hardcoded tokens/credentials | ✅ None / 🚨 Found: [list] |
+| Cloud credential patterns | ✅ None / 🚨 Found: [list] |
+| Shell exports with secrets | ✅ None / 🚨 Found: [list] |
+| Deleted secrets in git history | ✅ None / ⚠️ Found: [list] |
+| .gitignore coverage | ✅ Complete / ⚠️ Missing: [list] |
+```
+
+If any 🚨 findings: **stop and alert the user immediately** — do not proceed to fixes until secrets are addressed. Recommend:
+1. Revoke/rotate any exposed credentials
+2. Remove from repo: `git rm --cached <file>` + commit
+3. If already pushed: use `git filter-repo` or BFG Repo-Cleaner to purge from history
+4. Add the pattern to `.gitignore`
+
+## Step 4 — Symlink Report
 
 Present a summary table per package:
 
@@ -76,7 +160,7 @@ Then show a **totals summary**:
 - 💀 Broken symlinks: B files
 ```
 
-## Step 4 — Offer Fixes
+## Step 5 — Offer Fixes
 
 If any issues are found, offer to fix them:
 
@@ -95,3 +179,6 @@ Execute fixes only after user confirmation.
 3. **Never auto-fix without asking** — always present the report first and ask before running stow commands
 4. **Always suggest `git diff` after `--adopt`** — the user should review what changed
 5. **Skip `.git/` and `README.md`** — these are repo-level files, not stow targets
+6. **Run security scans as separate simple commands** — never chain multiple greps into one giant command (they hang on large repos)
+7. **Security findings block all other fixes** — if secrets are found, address those first before restowing
+8. **Never display actual secret values** — show filenames and line numbers only, never echo the secret itself
