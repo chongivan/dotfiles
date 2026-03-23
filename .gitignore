@@ -3,6 +3,17 @@
 
 # Local secrets (never commit)
 .zshrc.local
+*.local
+
+# SSH keys & certificates (safety net)
+id_*
+*.pem
+*.key
+*.p12
+
+# Shell history (contains typed passwords/tokens)
+*history
+*_history
 
 # Gemini/Antigravity — ephemeral & auto-generated (do NOT track)
 gemini/.gemini/antigravity/.env
