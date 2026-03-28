@@ -157,47 +157,7 @@ export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
 # Added by Antigravity
 export PATH="~/.antigravity/antigravity/bin:$PATH"
 
-# 🎮 Antigravity playground — spin up a fresh session instantly
-play() {
-  local _play_help() {
-    cat <<'EOF'
-🎮 play — Antigravity playground launcher
-
-Usage:
-  play [name]       Create & open a playground (default: timestamped)
-  play ls           List existing playgrounds
-  play help         Show this help
-
-Examples:
-  play              → ~/playgrounds/20260320-153400/
-  play research     → ~/playgrounds/research/
-  play quick-test   → ~/playgrounds/quick-test/
-
-Playgrounds are stored in ~/playgrounds/
-EOF
-  }
-
-  case "${1:-}" in
-    help|-h|--help)
-      _play_help
-      ;;
-    ls)
-      if [[ -d "$HOME/playgrounds" ]]; then
-        ls -1t "$HOME/playgrounds"
-      else
-        echo "No playgrounds yet." >&2
-      fi
-      ;;
-    *)
-      local name="${1:-$(date +%Y%m%d-%H%M%S)}"
-      local dir="$HOME/playgrounds/$name"
-      if ! mkdir -p "$dir" 2>/dev/null; then
-        echo "❌ Failed to create $dir" >&2
-        return 1
-      fi
-      agy --new-window "$dir"
-      echo "🎮 Playground: $dir"
-      ;;
-  esac
-}
+# 🎮 zsh-play plugin
+export PLAY_OPEN_CMD="agy --new-window"
+source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
 
