@@ -35,6 +35,7 @@ Rewrite `docs/00_mem.md` using the template below. Rules:
 - **Timestamps only on decisions** — one `Last updated` date at top, dates on key decisions only
 - **Don't duplicate docs** — reference phase/plan docs instead of restating their content
 - **No secrets** — never include API keys, tokens, passwords, or database contents
+- **Last Session is a rolling recap** — overwrite (not append) the `## Last Session` section each time. Max 8 bullet points. Action-oriented ("did X" not "discussed X"). This tells the next AI what happened this session.
 
 ## Step 4 — Memory file template
 
@@ -55,6 +56,11 @@ Rewrite `docs/00_mem.md` using the template below. Rules:
 - [deployment target — e.g., "deployed to xxx.workers.dev"]
 - [DB info — e.g., "curio-db (ID: xxx)"]
 - [test status — e.g., "106 tests, all passing"]
+
+## Last Session (YYYY-MM-DD)
+- [action-oriented summary of what was done, max 8 bullets]
+- [e.g., "removed vision section from landing page"]
+- [e.g., "tested 7 color variants, selected Honey Wheat #edd9a3"]
 
 ## Active Work
 - [what's in progress or was just completed]
