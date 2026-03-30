@@ -31,14 +31,27 @@ For each package directory (e.g., `~/.dotfiles/zsh/`):
    This gives all git-tracked files — the source of truth for what SHOULD be symlinked.
 
 2. **Check each file's symlink status** in the target location (`~`):
-   - Derive the expected target path by stripping the package prefix
-     (e.g., `zsh/.zshrc` → `~/.zshrc`, `gemini/.gemini/antigravity/global_workflows/gd.md` → `~/.gemini/antigravity/global_workflows/gd.md`)
-   - Check if the target path exists and is a symlink pointing back to `~/.dotfiles/<package>/<path>`
+   - **⚠️ GNU Stow uses RELATIVE symlinks** (e.g., `../../.dotfiles/mise/.config/mise/config.toml`). You MUST resolve symlinks with `realpath` before comparing. NEVER compare raw `readlink` output against absolute paths — it will false-positive on every file.
+   - Use this single script to check ALL files in one pass:
+     ```bash
+     cd ~/.dotfiles && git ls-files gemini/ mise/ p10k/ zsh/ | while IFS= read -r f; do
+       pkg="${f%%/*}"; rel="${f#$pkg/}"; target="$HOME/$rel"
+       expected=$(realpath "$HOME/.dotfiles/$f" 2>/dev/null)
+       if [ -L "$target" ]; then
+         actual=$(realpath "$target" 2>/dev/null)
+         [ "$actual" = "$expected" ] && echo "OK|$pkg|$rel" || echo "WRONG|$pkg|$rel|points to $actual"
+       elif [ -e "$target" ]; then
+         echo "NOLINK|$pkg|$rel"
+       else
+         echo "MISSING|$pkg|$rel"
+       fi
+     done
+     ```
    - Classify each file as:
-     - ✅ **Linked** — symlink exists and points to the correct source
-     - ❌ **Not linked** — file exists but is NOT a symlink (regular file — may have been overwritten by an app)
+     - ✅ **Linked** — resolved symlink matches resolved source
+     - ❌ **Not linked** — file exists but is NOT a symlink
      - ⚠️ **Missing** — target path doesn't exist at all
-     - 🔗 **Wrong target** — symlink exists but points somewhere else
+     - 🔗 **Wrong target** — symlink resolves to a different file
 
 3. **Check for broken symlinks** in the package's target area:
    ```
@@ -48,6 +61,8 @@ For each package directory (e.g., `~/.dotfiles/zsh/`):
 ## Step 3 — Security Audit
 
 Scan all tracked files for accidentally committed secrets. Run each check as a **separate, simple command** — do NOT chain them into one giant command (they hang).
+
+**⚡ PARALLELISM: All security scans (3a–3g) are independent. Fire ALL of them in parallel (same tool call batch). Do NOT run them sequentially — that wastes tokens and time.**
 
 ### 3a. Sensitive file extensions
 
@@ -180,5 +195,7 @@ Execute fixes only after user confirmation.
 4. **Always suggest `git diff` after `--adopt`** — the user should review what changed
 5. **Skip `.git/` and `README.md`** — these are repo-level files, not stow targets
 6. **Run security scans as separate simple commands** — never chain multiple greps into one giant command (they hang on large repos)
-7. **Security findings block all other fixes** — if secrets are found, address those first before restowing
-8. **Never display actual secret values** — show filenames and line numbers only, never echo the secret itself
+7. **Run ALL security scans in parallel** — scans 3a–3g are independent. Fire them all in the same tool call batch. Serial execution wastes tokens and time.
+8. **Resolve symlinks with `realpath` before comparing** — GNU Stow creates relative symlinks. Never compare raw `readlink` output against absolute paths. Always resolve both sides first.
+9. **Security findings block all other fixes** — if secrets are found, address those first before restowing
+10. **Never display actual secret values** — show filenames and line numbers only, never echo the secret itself
