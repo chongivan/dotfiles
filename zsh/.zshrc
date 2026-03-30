@@ -147,7 +147,7 @@ export PATH="/opt/homebrew/bin:$PATH"
 eval "$(mise activate zsh)"
 
 # Antigravity 2025 12 03
-alias ag='open -a Antigravity'
+alias ag='agy --new-window'
 
 # Inkscape 2025 12 31
 alias inkscape="/Applications/Inkscape.app/Contents/MacOS/inkscape"
