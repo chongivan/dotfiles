@@ -120,12 +120,14 @@ gws calendar events insert --params '{"calendarId": "primary"}' --json '{"summar
 ## Rules
 
 1. **Always use `gws` CLI** — do NOT use the google-docs MCP (it has been removed)
-2. **Use helpers when available** — commands prefixed with `+` (e.g. `+upload`, `+read`, `+append`, `+write`, `+send`, `+triage`) are simpler than raw API calls
-3. **Use `gws schema`** to discover exact parameter names when unsure
-4. **Set `--format table`** when displaying results to the user for readability
-5. **Always use `--params`** for query parameters — do NOT pass them as CLI flags
-6. **For Gmail, `userId` is always `"me"`** — the authenticated user
-7. **Shell must have mise activated** — prefix commands with: `export PATH="/opt/homebrew/bin:$PATH" && eval "$(mise activate zsh)" &&`
+2. **NEVER use `read_url_content` for Google Workspace URLs** — Google Docs/Sheets/Drive URLs require authentication and JS rendering. Raw HTTP fetches will ALWAYS fail. Use `gws` CLI for everything.
+3. **Unknown ID? Use Drive first** — if you receive a file/folder ID and don't know its type, ALWAYS start with `gws drive files get --params '{"fileId": "ID"}'`. The Drive API works for ANY file type (docs, sheets, folders, etc.) and the `mimeType` field tells you what it is. Do NOT guess and pass it to `docs` or `sheets` API blindly.
+4. **Use helpers when available** — commands prefixed with `+` (e.g. `+upload`, `+read`, `+append`, `+write`, `+send`, `+triage`) are simpler than raw API calls
+5. **Use `gws schema`** to discover exact parameter names when unsure
+6. **Set `--format table`** when displaying results to the user for readability
+7. **Always use `--params`** for query parameters — do NOT pass them as CLI flags
+8. **For Gmail, `userId` is always `"me"`** — the authenticated user
+9. **Shell must have mise activated** — prefix commands with: `export PATH="/opt/homebrew/bin:$PATH" && eval "$(mise activate zsh)" &&`
 
 ## Troubleshooting
 
