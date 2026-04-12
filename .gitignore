@@ -34,3 +34,7 @@ gemini/.gemini/antigravity/installation_id
 gemini/.gemini/antigravity/user_settings.pb
 gemini/.gemini/antigravity/browserAllowlist.txt
 gemini/.gemini/antigravity/browserOnboardingStatus.txt
+
+# Session/cookie data (safety net)
+*session*
+*cookie*
