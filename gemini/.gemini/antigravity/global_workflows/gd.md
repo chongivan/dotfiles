@@ -6,6 +6,23 @@ description: show git diff and suggest separate atomic commits in logical order
 
 **Path argument:** If a path is provided (e.g., `/gd docs/` or `/gd lib/core/transitions/`), scope ALL commands to that path only.
 
+## Step 0 — Switch to cost-efficient model
+
+> [!NOTE]
+> `/gd` uses **Gemini 3.1 Pro (Low)** by default to save costs. If you want to stay on your current model, tell the agent (e.g., "use current model" or "skip model switch").
+
+1. Save the current model name to a temp file:
+```bash
+PATH="$HOME/.local/share/mise/installs/node/24.13.1/bin:$PATH" node ~/.gemini/antigravity/skills/ag-model-switch/scripts/ag-model-switch.mjs --current > /tmp/.gd-original-model.txt
+```
+
+2. Switch to Gemini 3.1 Pro (Low):
+```bash
+PATH="$HOME/.local/share/mise/installs/node/24.13.1/bin:$PATH" node ~/.gemini/antigravity/skills/ag-model-switch/scripts/ag-model-switch.mjs "Gemini 3.1 Pro (Low)"
+```
+
+3. Confirm the switch: `🔄 Switched to Gemini 3.1 Pro (Low) for /gd workflow`
+
 ## Step 1 — Gather changes
 
 1. Run `git status --short [PATH]` to see all changes
@@ -17,14 +34,76 @@ description: show git diff and suggest separate atomic commits in logical order
 > **Verification gate — do this BEFORE moving to Step 2.**
 > List EVERY file from `git status` output as a numbered checklist. Both modified (`M`) AND untracked (`??`) files. This is your master list. In Step 3, EVERY file on this list MUST appear in exactly one commit. If a file is missing from any commit, your plan is WRONG.
 
-## Step 2 — Review conversation context
+## Step 2 — Security audit
+
+> [!CAUTION]
+> **This step is a HARD GATE.** If secrets are found, STOP. Do NOT proceed to commit planning. Alert the user immediately.
+
+Scan the diff output from Step 1 for accidentally included secrets. Run ALL checks in parallel:
+
+### 2a. Scan diff for secret patterns
+
+Run this against the diff output (covers both tracked changes and new files):
+```bash
+git diff HEAD [PATH] | grep -inE '(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[a-zA-Z0-9]{20,}|ghp_[0-9a-zA-Z]{36}|github_pat_[0-9a-zA-Z_]{20,}|-----BEGIN.*(PRIVATE KEY)|sk-proj-[A-Za-z0-9]{20,})' || true
+```
+
+### 2b. Scan diff for hardcoded credentials
+
+```bash
+git diff HEAD [PATH] | grep -inE '^\+.*(password|passwd|secret|token|api_key|access_key|client_secret)\s*[:=]\s*["'"'"'][A-Za-z0-9]' || true
+```
+
+### 2c. Check for sensitive file types being added
+
+```bash
+git status --short [PATH] | grep -E '^\?\?.*\.(env|key|pem|p12|pfx|credentials|secret|keystore|jks)$' || true
+```
+
+### 2d. Check for sensitive filenames being added
+
+```bash
+git status --short [PATH] | grep -iE '^\?\?.*(secret|credential|\.env|id_rsa|id_ed25519|\.pem|client_secret)' || true
+```
+
+### Security verdict
+
+If **any** check returns matches:
+
+```
+🚨 SECRETS DETECTED — BLOCKING COMMIT
+
+| Check | Finding |
+|-------|---------|
+| Secret patterns | 🚨 Found: [file:line — pattern type, NOT the actual value] |
+| Hardcoded credentials | 🚨 Found: [file:line — variable name only] |
+| Sensitive files | 🚨 Found: [filename] |
+
+⛔ DO NOT COMMIT. Recommended actions:
+1. Remove the secret from the code
+2. Use environment variables or a secret manager instead
+3. Add the file to .gitignore if it should never be tracked
+4. If already committed elsewhere: revoke/rotate the credential immediately
+```
+
+**NEVER display the actual secret value — show file, line number, and pattern type only.**
+
+If all checks are clean:
+
+```
+🔒 Security audit: ✅ passed (no secrets detected)
+```
+
+Then proceed to Step 3.
+
+## Step 3 — Review conversation context
 
 Before grouping changes, **review the conversation history** to understand:
 - What tasks were performed and in what order
 - Which files are logically related (part of the same feature/fix)
 - What the intent behind each change was
 
-## Step 3 — Group into atomic commits
+## Step 4 — Group into atomic commits
 
 **CRITICAL: Read EVERY line of the diff output.** Group all changes into separate atomic commits where each commit:
 - Represents **one logical unit of work** (one feature, one fix, one refactor)
@@ -44,7 +123,7 @@ Before grouping changes, **review the conversation history** to understand:
 
 > Within the same priority level, order by dependency: if commit B depends on commit A's files, A goes first.
 
-## Step 4 — Present the commit plan
+## Step 5 — Present the commit plan
 
 First state the total count: **"N commits:"**
 
@@ -87,23 +166,23 @@ git add <file1> <file2> ... && git commit -m "<type>: <message>"
 - `wip:` — work in progress (only when user explicitly asks)
 - `db:` — database schema/migration changes
 
-## Step 5 — Confirm and execute commits
+## Step 6 — Confirm and execute commits
 
 After presenting the plan, ask:
 
 > **Commit all N? Or edit the plan first?**
 
 - If the user confirms (e.g., "yes", "ok", "commit", "commit and push") → execute all `git add ... && git commit` commands sequentially
-- If the user says "and push" or similar → execute commits AND proceed to Step 6 automatically
+- If the user says "and push" or similar → execute commits AND proceed to Step 7 automatically
 - If the user requests changes → adjust the plan and re-present
 
-## Step 6 — Push and summary table
+## Step 7 — Push and summary table
 
 After all commits succeed, ask:
 
 > **Push to origin? (y/n)**
 
-Skip this prompt if the user already said "and push" or similar in Step 5.
+Skip this prompt if the user already said "and push" or similar in Step 6.
 
 After committing (or after pushing if the user chose to push), show a **summary table**:
 
@@ -125,3 +204,22 @@ After committing (or after pushing if the user chose to push), show a **summary 
 - **Commit**: the full commit message
 - **Files**: number of files in that commit
 - **Push range**: the `old..new` range from `git push` output (only shown in header if pushed)
+
+## Step 8 — Restore original model
+
+After the summary table, ask:
+
+> **Done with /gd? Restore your previous model? (y/n)**
+
+- If the user confirms (e.g., "y", "yes", "done") → read the saved model name and switch back:
+```bash
+PATH="$HOME/.local/share/mise/installs/node/24.13.1/bin:$PATH" node ~/.gemini/antigravity/skills/ag-model-switch/scripts/ag-model-switch.mjs "$(cat /tmp/.gd-original-model.txt)"
+```
+Then confirm: `✅ Restored model: <model name>`
+
+- If the user declines (e.g., "n", "no", "stay") → keep Gemini 3.1 Pro (Low) active and confirm: `ℹ️ Staying on Gemini 3.1 Pro (Low)`
+
+- Clean up the temp file after restore:
+```bash
+rm -f /tmp/.gd-original-model.txt
+```

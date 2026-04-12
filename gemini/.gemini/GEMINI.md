@@ -19,6 +19,14 @@
 - If a tool is already installed (check `mise ls`), **USE the existing version** — do NOT install a different one
 - If you genuinely need a global install, **ASK the user first** and explain the impact
 
+## Browser & UI
+
+> **MANDATORY — NO EXCEPTIONS**
+
+- **NEVER use the `browser_subagent` tool** — do not open browser windows, navigate pages, or take screenshots
+- If you need to verify a web page, ask the user to check it themselves
+- Use `read_url_content` for fetching page content if needed (invisible to user)
+
 ## General Behaviour
 
 - Always ask before installing system-level packages or dependencies

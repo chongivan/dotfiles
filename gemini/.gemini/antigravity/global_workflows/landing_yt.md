@@ -76,13 +76,20 @@ These are generic "AI slop" defaults. Using any of them is an automatic failure.
    - `"best Google Fonts for [keyword1] [keyword2] landing page [year]"`
    - `"trending [keyword] font pairings [year]"`
 3. **Cross-reference with Google Fonts API** — `https://www.googleapis.com/webfonts/v1/webfonts?sort=trending&key=GOOGLE_FONTS_API_KEY` (using the key from step 1). If no key is available, skip this step and document it.
-4. **Use Fontjoy** for AI-generated pairings. Fontjoy has NO usable programmatic API — you MUST use `browser_subagent` to interact with it:
-   - Open `https://fontjoy.com` in the browser.
-   - Type/select the chosen headline font in the top font field and click **lock** on it.
-   - Set the contrast slider to **high**.
-   - Click **Generate** at least 3 times, noting each suggested body font.
-   - Screenshot the best results.
-   - Do NOT skip this step. Do NOT pretend you used it.
+4. **Use Fontjoy** for AI-generated pairings. Fontjoy has no usable programmatic API — ask the USER to do this manually.
+   - Give the user the direct link: **https://fontjoy.com**
+   - Tell them which headline font(s) to lock (from step 2 research)
+   - Provide clear numbered steps:
+     1. Open https://fontjoy.com
+     2. Click the top font name (headline) and type `[Font Name]`, select it
+     3. Click the 🔒 lock icon next to the headline font
+     4. Set the contrast slider to **high**
+     5. Click **Generate** 3+ times
+     6. Note each body font (bottom field) suggestion
+     7. Report back the results (or screenshot)
+   - If testing multiple headline candidates, list each one as a separate round
+   - Do NOT use `browser_subagent` — Fontjoy's UI is unreliable for automation
+   - Do NOT skip this step. Do NOT pretend the user did it.
 5. Present **3+ font pairing options** to the user with rationale. **Build a static HTML page** with all options rendered in real Google Fonts so the user can compare live text, not just descriptions.
 
 ### Implementation

@@ -102,8 +102,10 @@ If the SVG has **no viewBox**, STOP and warn the user — optimization will brea
 
 ## Step 3 — Run SVGO
 
+> **`npx` is mise-managed.** Use the PATH prefix from the `mise` skill (`skills/mise/SKILL.md`).
+
 ```bash
-npx -y svgo@latest <input>.svg -o <input>.min.svg --config ~/.config/svgo/svgo.config.mjs
+PATH="$HOME/.local/share/mise/installs/node/24.13.1/bin:$PATH" npx -y svgo@latest <input>.svg -o <input>.min.svg --config ~/.config/svgo/svgo.config.mjs
 ```
 
 ### Output naming convention

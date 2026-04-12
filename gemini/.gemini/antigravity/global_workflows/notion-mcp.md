@@ -32,22 +32,26 @@ If the call fails with 401, skip to the **Troubleshooting** section.
 - The bot only sees pages/databases explicitly **shared with the integration** in Notion (via `•••` → Connections → Antigravity)
 
 ### Workspace Structure
-Everything lives in a **single database** — no nested child pages:
 ```
-📄 OpenClaw (root page, top-level)         → parent: workspace
-└── 🗄️ OpenClaw DB (database + data source) → all items as entries
+📄 AI Brain (root page, workspace-level)
+├── 🗄️ OpenClaw DB (database) → general items as entries
+└── 📄 Marketing (child page)
+    └── 🗄️ YouTube Transcript Library (inline database) → transcript entries
 ```
 
 ### Critical IDs
 | Resource | ID | Use With |
 |----------|----|----------|
-| OpenClaw (root page) | `<AI_BRAIN_PAGE_ID>` | `retrieve-a-page` |
+| AI Brain (root page) | `<AI_BRAIN_PAGE_ID>` | `retrieve-a-page` |
 | OpenClaw DB (database) | `<OPENCLAW_DB_ID>` | `post-page` (creating entries) |
 | OpenClaw DB (data source) | `<OPENCLAW_DATA_SOURCE_ID>` | `query-data-source` (querying entries) |
+| Marketing (page) | `<MARKETING_PAGE_ID>` | `retrieve-a-page`, `get-block-children` |
+| YT Transcript Library (database) | `<YT_LIBRARY_DB_ID>` | `post-page` (creating transcript entries) |
+| YT Transcript Library (data source) | `<YT_LIBRARY_DATA_SOURCE_ID>` | `query-data-source` (querying transcripts) |
 
 > ⚠️ **database vs data_source**: API version 2025-09-03+ separates these. Use the **database ID** for creating entries. Use the **data_source ID** for querying. Mixing them up = 404 errors.
 
-### Database Schema
+### OpenClaw DB Schema
 | Property | Type | Options |
 |----------|------|---------|
 | Name | title | — |
@@ -56,6 +60,36 @@ Everything lives in a **single database** — no nested child pages:
 | Status | select | New, In Progress, Done, Archived |
 | Date Added | date | — |
 | URL | url | — |
+
+### YouTube Transcript Library Schema
+| Property | Type | Options |
+|----------|------|---------|
+| Name | title | Video title |
+| Key Takeaways | rich_text | One readable sentence summarizing the video's core insight |
+| Channel | url | YouTube channel link |
+| Category | multi_select | SEO, Growth, Ads, Content, Branding, Product, Distribution |
+| Status | select | Raw, Summarized, Actionable, Archived |
+| Source URL | url | YouTube video link |
+| Video ID | rich_text | YouTube video ID |
+| Date Added | date | — |
+| Duration | rich_text | e.g. "~24 min" |
+
+> ⚠️ **Key Takeaways workflow:** Do NOT write directly to this column. Always **propose the content first** in bullet-point form, wait for the user to say it's passable, THEN input it via `patch-page`. Format:
+> - Use `•` for main points, `◦` indented for sub-points
+> - Each point should describe a specific tactic/action, not high-level fluff
+> - Use `\n` for line breaks in the rich_text value
+> - Example:
+>   ```
+>   • Recruited 85 UGC creators from Facebook groups at $20/video
+>   • Used an AI agent to auto-replicate winning videos
+>   • Ran a two-stage paywall
+>     ◦ 3-page onboarding format
+>     ◦ Hard gate at paid feature use
+>   ```
+
+Each transcript entry page body contains:
+1. **📋 Summary** — AI-generated key takeaways (detailed, with numbered strategies and quotes)
+2. **📜 Raw Transcript** — full text in a collapsible toggle
 
 ---
 
@@ -73,9 +107,11 @@ Everything lives in a **single database** — no nested child pages:
    - Status: "New" (default)
    - Date Added: today's date
    - URL: if applicable
-7. **NEVER create child pages** under OpenClaw
-8. **NEVER create new databases**
+7. **NEVER create child pages** under AI Brain root (use databases or Marketing sub-pages)
+8. **Ask before creating new databases** — new databases are allowed but confirm with user first
 9. **NEVER use `list_resources` or `read_resource`** — Notion MCP exposes tools, not resources. Those calls return empty.
+10. **For transcript entries** — use the YT Transcript Library database ID, NOT OpenClaw DB
+11. **Creating databases via MCP** — the `create-a-data-source` tool doesn't work in API v2025-09-03+. Use `curl` with the `POST /v1/databases` endpoint and Notion-Version `2022-06-28` instead.
 
 ---
 
