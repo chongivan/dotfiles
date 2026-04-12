@@ -146,18 +146,31 @@ export PATH="/opt/homebrew/bin:$PATH"
 # Mise 2025-10-15
 eval "$(mise activate zsh)"
 
-# Antigravity 2025 12 03
-alias ag='agy --new-window'
+# Antigravity — launch via `open` so CDP (remote-debugging-port) is always active.
+# agy runs ELECTRON_RUN_AS_NODE=1 which skips argv.json and all --args flags.
+ag() { open -a Antigravity "${@:-.}" --args --remote-debugging-port=9222; }
 
 # Inkscape 2025 12 31
 alias inkscape="/Applications/Inkscape.app/Contents/MacOS/inkscape"
 
 # postgresapp.com 2026 01 22
 export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
+# Added by Antigravity (agy CLI still needed for some internal tasks)
+export PATH="~/.antigravity/antigravity/bin:$PATH"
+
+# 🎮 zsh-play plugin — uses `ag` function (CDP-enabled launcher)
+export PLAY_OPEN_CMD="ag"
+source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
+
+
 # Added by Antigravity
 export PATH="~/.antigravity/antigravity/bin:$PATH"
 
-# 🎮 zsh-play plugin
-export PLAY_OPEN_CMD="agy --new-window"
-source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
+# Added by Antigravity
+export PATH="~/.antigravity/antigravity/bin:$PATH"
 
+# Added by Antigravity
+export PATH="~/.antigravity/antigravity/bin:$PATH"
+
+# Added by Antigravity
+export PATH="~/.antigravity/antigravity/bin:$PATH"
