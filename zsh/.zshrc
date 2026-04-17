@@ -162,15 +162,3 @@ export PATH="~/.antigravity/antigravity/bin:$PATH"
 export PLAY_OPEN_CMD="ag"
 source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
 
-
-# Added by Antigravity
-export PATH="~/.antigravity/antigravity/bin:$PATH"
-
-# Added by Antigravity
-export PATH="~/.antigravity/antigravity/bin:$PATH"
-
-# Added by Antigravity
-export PATH="~/.antigravity/antigravity/bin:$PATH"
-
-# Added by Antigravity
-export PATH="~/.antigravity/antigravity/bin:$PATH"
