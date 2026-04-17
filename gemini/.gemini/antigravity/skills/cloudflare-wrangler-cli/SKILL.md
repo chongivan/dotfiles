@@ -98,11 +98,56 @@ npx wrangler workflows list
 
 ### Pages
 
+#### Project Management
+
 | Command | Purpose |
 |---------|---------|
 | `npx wrangler pages project list` | List Pages projects |
-| `npx wrangler pages deploy <DIR>` | Deploy static site |
+| `npx wrangler pages project create <NAME>` | Create new Pages project |
+| `npx wrangler pages project delete <NAME>` | Delete a Pages project |
+
+#### Deploy
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler pages deploy <DIR> --project-name <NAME>` | Deploy build output to Pages |
 | `npx wrangler pages dev <DIR>` | Local Pages dev server |
+
+**Deploy flags:**
+
+| Flag | Purpose |
+|------|---------|
+| `--project-name <NAME>` | Target project (required without `wrangler.toml`) |
+| `--branch <NAME>` | Git branch to associate (auto-detected in git repos) |
+| `--commit-hash <SHA>` | Attach commit SHA for traceability |
+| `--commit-message <MSG>` | Attach commit message to deployment |
+| `--commit-dirty=true` | Allow deploy with uncommitted changes |
+
+#### Quick Deploy Recipe (CLI)
+
+For a project in a subdirectory (e.g., monorepo with `homepage/`):
+
+```bash
+# 1. Build the site
+cd homepage && npm run build
+
+# 2. Deploy (creates project on first run)
+npx -y wrangler pages deploy dist --project-name my-site
+```
+
+- First run: prompts to create project + set production branch
+- Subsequent runs: uploads and deploys in ~5 seconds
+- **Does NOT count toward the 500 builds/month quota** — only Git-integrated builds do
+
+#### Pages Secrets
+
+| Command | Purpose |
+|---------|---------|
+| `npx wrangler pages secret list --project-name <NAME>` | List secrets |
+| `npx wrangler pages secret put <KEY> --project-name <NAME>` | Set secret |
+| `npx wrangler pages secret delete <KEY> --project-name <NAME>` | Delete secret |
+
+> **Custom domains:** No CLI command exists. Must be configured via Cloudflare Dashboard → Workers & Pages → your project → Custom domains.
 
 ### D1 (SQL Database)
 
