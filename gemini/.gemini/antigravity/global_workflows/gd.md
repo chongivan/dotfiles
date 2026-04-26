@@ -39,32 +39,30 @@ PATH="$HOME/.local/share/mise/installs/node/24.13.1/bin:$PATH" node ~/.gemini/an
 > [!CAUTION]
 > **This step is a HARD GATE.** If secrets are found, STOP. Do NOT proceed to commit planning. Alert the user immediately.
 
-Scan the diff output from Step 1 for accidentally included secrets. Run ALL checks in parallel:
+Scan all changed files for accidentally included secrets using `grep_search` tool — do NOT use terminal `git diff | grep` (causes race conditions with the AG UI).
 
-### 2a. Scan diff for secret patterns
+Run ALL file scans in parallel:
 
-Run this against the diff output (covers both tracked changes and new files):
-```bash
-git diff HEAD [PATH] | grep -inE '(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[a-zA-Z0-9]{20,}|ghp_[0-9a-zA-Z]{36}|github_pat_[0-9a-zA-Z_]{20,}|-----BEGIN.*(PRIVATE KEY)|sk-proj-[A-Za-z0-9]{20,})' || true
-```
+### 2a. Scan changed files for secret patterns
 
-### 2b. Scan diff for hardcoded credentials
+Use `grep_search` on each changed file from Step 1 with:
+- **Query (regex):** `AKIA|AIza|sk-[a-zA-Z0-9]{20}|ghp_|github_pat_|BEGIN.*PRIVATE KEY|sk-proj`
+- **CaseInsensitive:** true
+- **IsRegex:** true
+- **MatchPerLine:** true
 
-```bash
-git diff HEAD [PATH] | grep -inE '^\+.*(password|passwd|secret|token|api_key|access_key|client_secret)\s*[:=]\s*["'"'"'][A-Za-z0-9]' || true
-```
+### 2b. Scan changed files for hardcoded credentials
 
-### 2c. Check for sensitive file types being added
+Use `grep_search` on each changed file with:
+- **Query (regex):** `(password|passwd|secret|api_key|access_key|client_secret)\s*[:=]\s*["']`
+- **CaseInsensitive:** true
+- **IsRegex:** true
+- **MatchPerLine:** true
+- Ignore false positives in comments (e.g. "Design tokens", "client_secret_key" as a variable name in auth code).
 
-```bash
-git status --short [PATH] | grep -E '^\?\?.*\.(env|key|pem|p12|pfx|credentials|secret|keystore|jks)$' || true
-```
+### 2c–2d. Check for sensitive untracked files
 
-### 2d. Check for sensitive filenames being added
-
-```bash
-git status --short [PATH] | grep -iE '^\?\?.*(secret|credential|\.env|id_rsa|id_ed25519|\.pem|client_secret)' || true
-```
+Review the `git status` output from Step 1 for any `??` files matching `.env`, `.pem`, `.key`, `.p12`, `.credentials`, `id_rsa`, `client_secret`. No tool needed — just read the status output you already have.
 
 ### Security verdict
 
@@ -155,6 +153,8 @@ git add <file1> <file2> ... && git commit -m "<type>: <message>"
 - No period at the end
 - Keep under 72 characters
 - Scope is optional but helpful: `feat(guest-list): add profile images`
+- Use exactly ONE `-m` flag with a single line. No multi-line body, no bullet points. Example:
+  `git add file.tsx && git commit -m "feat(auth): add session refresh on token expiry"`
 
 ## Common Types
 - `feat:` — new feature

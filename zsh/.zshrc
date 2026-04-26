@@ -162,3 +162,5 @@ export PATH="~/.antigravity/antigravity/bin:$PATH"
 export PLAY_OPEN_CMD="ag"
 source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
 
+# zsh-cc plugin — Claude Code workspace manager
+source "$HOME/dev/iv/open_source/zsh-cc/cc.plugin.zsh"

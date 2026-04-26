@@ -1,5 +1,5 @@
 ---
-description: scaffold a new skill or workflow from a plain-language description — auto-classifies, optionally self-improves via web research, explains its reasoning
+description: 'scaffold a new skill or workflow from a plain-language description — auto-classifies, creates in dotfiles repo, symlinks to both AG and CC, optionally self-improves via web research'
 ---
 
 ## 🚨 MANDATORY EXECUTION RULES — READ BEFORE ANYTHING ELSE
@@ -18,7 +18,31 @@ description: scaffold a new skill or workflow from a plain-language description 
 
 ## Overview
 
-When the user invokes `/ag-skill-workflow-create`, guide them through creating either a new **skill** (in `~/.gemini/antigravity/skills/`) or a new **workflow** (in `~/.gemini/antigravity/global_workflows/`). The workflow auto-classifies which type to create, explains why, and optionally enriches the output with web research.
+When the user invokes `/ag-skill-workflow-create`, guide them through creating either a new **skill** or a new **workflow**. The file is always written to the **dotfiles repo** (source of truth), then symlinked to both **Antigravity (AG)** and **Claude Code (CC)** paths. The workflow auto-classifies which type to create, explains why, and optionally enriches the output with web research.
+
+### Dual-Tool Architecture
+
+```
+Source of truth:  ~/.dotfiles/gemini/.gemini/antigravity/
+                          ↓ stow                    ↓ symlink
+AG reads from:   ~/.gemini/antigravity/    CC reads from:  ~/.claude/skills/
+```
+
+### Tool Name Mapping
+
+When writing skill/workflow body content that references AI tools, always mention both variants so both AG and CC understand:
+
+| Purpose | AG tool | CC tool |
+|---|---|---|
+| Web search | `search_web` | `WebSearch` |
+| Fetch URL | `read_url_content` | `WebFetch` |
+| Run command | `run_in_terminal` | `Bash` |
+| Read file | `read_file` | `Read` |
+| Edit file | `edit_file` | `Edit` |
+| List files | `list_files` | `Glob` |
+| Search content | `grep_search` | `Grep` |
+
+Use the format: `search_web` (AG) / `WebSearch` (CC) in instructions.
 
 ---
 
@@ -33,17 +57,20 @@ Ask the user:
 
 If the user says **no**, skip to Step 1. If **yes**, proceed:
 
-1. Run these web searches (limit to 3 for speed):
+1. Run these web searches (limit to 4 for speed):
    - `"SKILL.md format specification agentskills.io [CURRENT_YEAR]"`
    - `"Antigravity workflow format limits frontmatter [CURRENT_YEAR]"`
+   - `"Claude Code skills SKILL.md frontmatter fields [CURRENT_YEAR]"`
    - `"self-improving AI workflow self-update best practices [CURRENT_YEAR]"` ← **meta-search: improves how we self-improve**
 
 2. Compare findings against this workflow:
    - If SKILL.md frontmatter fields have changed → update the Skill template in Step 5
    - If Antigravity workflow character limits have changed → update the noted limit
+   - If Claude Code skill format has changed → update the CC-specific frontmatter fields
    - If new required fields are discovered → add them to the template
+   - If the tool name mapping table is outdated → update it
    - If better self-update patterns are found → update **this Phase 0 section** and the **Phase 0 templates** in Step 5
-   - **Scope guardrail**: Only update templates, format specs, and the self-update sections. **Never modify the workflow's core steps (1-6), classification logic, or rules.**
+   - **Scope guardrail**: Only update templates, format specs, and the self-update sections. **Never modify the workflow's core steps (1-7), classification logic, or rules.**
 
 3. Report to user:
    ```
@@ -173,6 +200,8 @@ After research is complete, briefly report key findings to the user, then procee
 
 ### If creating a **Workflow** (`global_workflows/<name>.md`):
 
+**Write to**: `~/.dotfiles/gemini/.gemini/antigravity/global_workflows/<name>.md`
+
 Use this template structure:
 
 ```markdown
@@ -224,12 +253,15 @@ If **no**, skip to Step 1. If **yes**:
 
 ### If creating a **Skill** (`skills/<name>/SKILL.md`):
 
+**Write to**: `~/.dotfiles/gemini/.gemini/antigravity/skills/<name>/SKILL.md`
+
 Use this template structure:
 
 ```markdown
 ---
 name: <kebab-case-name>
 description: '<what this skill does and WHEN to use it — MUST be single-quoted, no special chars>'
+disable-model-invocation: true  # CC-only field, AG ignores. Set to true for action-heavy skills invoked manually. Remove for skills that should auto-activate.
 ---
 
 # <Skill Display Name>
@@ -302,9 +334,9 @@ If you cannot check ALL five boxes, **DO NOT WRITE THE FILE**. Go back to the ea
 
 ## Step 6 — Write and Confirm
 
-1. **Write the file** to the appropriate location:
-   - Workflow: `~/.gemini/antigravity/global_workflows/<name>.md`
-   - Skill: `~/.gemini/antigravity/skills/<name>/SKILL.md`
+1. **Write the file** to the **dotfiles repo** (source of truth):
+   - Workflow: `~/.dotfiles/gemini/.gemini/antigravity/global_workflows/<name>.md`
+   - Skill: `~/.dotfiles/gemini/.gemini/antigravity/skills/<name>/SKILL.md`
 
 2. **Show the user** what was created:
 
@@ -323,7 +355,60 @@ If you cannot check ALL five boxes, **DO NOT WRITE THE FILE**. Go back to the ea
 
 3. **Ask**: "Want to review the file, or shall I make any tweaks?"
 
-4. **Suggest**: "Run `/dotfiles-stow-check` to verify the new file is properly symlinked in your dotfiles repo."
+4. Proceed to **Step 7 — Dual-Tool Linking**.
+
+---
+
+## Step 7 — Dual-Tool Linking
+
+After the file is written to the dotfiles repo, link it to both AG and CC.
+
+### AG linking (via stow)
+
+```bash
+cd ~/.dotfiles && stow -R gemini
+```
+
+Verify the file appears at:
+- Workflow: `~/.gemini/antigravity/global_workflows/<name>.md`
+- Skill: `~/.gemini/antigravity/skills/<name>/SKILL.md`
+
+### CC linking (via symlink)
+
+**For workflows** (single .md file → CC needs a directory wrapper):
+```bash
+REPO=~/.dotfiles/gemini/.gemini/antigravity/global_workflows
+mkdir -p ~/.claude/skills/<name>
+ln -s "$REPO/<name>.md" ~/.claude/skills/<name>/SKILL.md
+```
+
+**For skills** (already a directory → symlink the directory):
+```bash
+REPO=~/.dotfiles/gemini/.gemini/antigravity/skills
+ln -s "$REPO/<name>" ~/.claude/skills/<name>
+```
+
+### Verify both paths
+
+```bash
+# AG
+cat ~/.gemini/antigravity/global_workflows/<name>.md | head -3   # or skills path
+# CC
+cat ~/.claude/skills/<name>/SKILL.md | head -3
+```
+
+Report to user:
+```
+🔗 Dual-Tool Linking Complete
+
+AG: ~/.gemini/antigravity/[workflows|skills]/<name>  ✅
+CC: ~/.claude/skills/<name>/SKILL.md                 ✅
+Source: ~/.dotfiles/gemini/.gemini/antigravity/...
+
+Invoke with /<name> in either AG or CC.
+```
+
+**Suggest**: "Run `/dotfiles-stow-check` to verify all symlinks are in order."
 
 ---
 
@@ -373,3 +458,6 @@ description: 'Short plain-English sentence with no special characters except hyp
 9. **NEVER write a file without completing the Pre-Write Checklist** — all 5 boxes must be checked
 10. **The user's time is saved by doing this RIGHT, not by doing it FAST** — rushing causes rework
 11. **ALWAYS single-quote frontmatter `description`** — unquoted descriptions with special characters cause silent parser failures (skill/workflow never appears in `/` palette)
+12. **ALWAYS write to the dotfiles repo** (`~/.dotfiles/gemini/.gemini/antigravity/...`) — never write directly to `~/.gemini/` or `~/.claude/`
+13. **ALWAYS complete Step 7 (Dual-Tool Linking)** — every new skill/workflow must be accessible from both AG and CC
+14. **Use dual tool names in body content** — when referencing AI tools, use the format `tool_ag` (AG) / `ToolCC` (CC) per the Tool Name Mapping table
