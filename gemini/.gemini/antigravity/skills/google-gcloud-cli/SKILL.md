@@ -1,5 +1,5 @@
 ---
-name: gcloud-cli
+name: google-gcloud-cli
 description: Expert guidance for managing Google Cloud projects, billing, IAM, APIs, compute, and services via the gcloud CLI. Auto-activates when working on Google Cloud infrastructure, authentication, deployment, billing checks, or project management tasks.
 ---
 
