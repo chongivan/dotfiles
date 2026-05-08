@@ -1,8 +1,21 @@
-# Step 6 — Link Audit Gate
+# Step 7 — Link Audit Gate
+
+> **Rules in play (from SKILL.md):**
+> - R6: NEVER make up a URL. Every URL must pass `read_url_content` with 200 status.
+> - R9: ZERO duplicate URLs. One link per source, on the strongest claim.
+> - R11: The claim table and link audit tables are NOT optional. If you skip them, the user should reject the output.
 
 > **This gate is MANDATORY. You may NOT skip it. You may NOT present the artifact without it.**
 
-This gate runs AFTER sourcing (Step 5) and BEFORE presenting the artifact.
+## ⛔ LINKLESS SECTION GATE — READ THIS BEFORE ANYTHING ELSE
+
+> **If ANY section has 3+ factual claims and ZERO links, you have FAILED.**
+> Go back to Step 6 and run the full search protocol for that section.
+> Do NOT rationalize. Do NOT say "it's covered by a link in another section."
+> Each section must stand on its own. No receipts = no credibility.
+> **This is checked AGAIN in Phase 1 below. You will be caught.**
+
+This gate runs AFTER sourcing (Step 6) and BEFORE presenting the artifact.
 It answers two questions:
 1. Does every sentence that NEEDS a link have one? Does every link that exists earn its place?
 2. Is every anchor text clear, descriptive, and accessible?
@@ -64,9 +77,57 @@ the gaps.
 
 ### After building the table
 
-- Every ❌ ADD → find and verify a URL (using the URL Gate from `references/url-gate.md`), then add to draft
 - Every ✅ KEEP → proceed to Phase 2 (anchor text check)
-- If a section has 3+ factual claims and zero links, you missed something
+- Every ❌ ADD → you need to find a URL. **Apply the FULL search protocol from Step 5,
+  inlined below.** Do NOT shortcut this because you're in Step 7.
+
+#### ❌ ADD: Inline Search Protocol (from Step 6)
+
+For each ADD item, you MUST:
+
+1. **Run minimum 5 varied search queries** using these strategies:
+   - Exact phrase from the claim
+   - Site-specific search (site:arxiv.org, site:github.com, etc.)
+   - Author + topic search
+   - Date-bounded search (if the claim is time-specific)
+   - Terminology variant search (different words for same concept)
+
+2. **Verify the URL** using the URL Gate (`references/url-gate.md`):
+   - Fetch with `read_url_content` — must return real content, not a JS shell
+   - Content must directly support the specific claim
+
+3. **If 5 queries fail, escalate to 10** adding:
+   - Archive.org searches
+   - Social aggregator searches (HN, Reddit)
+   - Academic database searches
+
+4. **If 3+ URLs returned 403 (bot-blocked), ESCALATE TO USER:**
+   - Present candidate URLs as clickable links for the user to verify in their browser
+   - If no candidate URLs exist, provide pre-filled Google search links:
+     `https://www.google.com/search?q=YOUR+SEARCH+TERMS`
+   - Batch all unresolved claims into ONE escalation message
+   - See Step 6, section 2a for the exact format
+
+5. **If all 10 queries fail AND user escalation fails:** Insert a Rich Placeholder documenting:
+   - All search queries attempted
+   - Why each failed
+   - Whether user was asked (and their response)
+   - The claim remains in the draft, unsourced, with a visible `[UNVERIFIED]` marker
+
+> **Why this is inlined:** By the time you reach Step 7, Step 6's instructions are
+> buried in your context history. You WILL default to one lazy search unless the
+> protocol is right here in front of you. This is not duplication — it's enforcement.
+
+#### Linkless Section Gate (ENFORCED — see top of file)
+
+This is NOT a suggestion. Re-read the gate at the top of this file.
+If a section has 3+ factual claims and zero links, you MUST add at least one link for the
+strongest claim in that section. If you cannot find a verified URL after the full search
+protocol, add a Rich Placeholder. A linkless section of factual claims is a section
+without receipts.
+
+**Do NOT say "this section's claims are covered by a link in another section."**
+That is the exact rationalization this gate exists to prevent.
 
 ---
 
@@ -121,13 +182,31 @@ Show the link audit summary in your response message alongside the claim audit s
 Format: "**Link Audit: X links checked, Y anchor texts fixed, Z links added.**"
 followed by the anchor text table.
 
+## Phase 3: Adversarial Self-Check (MANDATORY — do this BEFORE presenting)
+
+Answer ALL of these in your response message. Not internally. IN THE RESPONSE.
+
+1. **Total link count:** How many verified links are in this post?
+2. **Word count estimate:** Is this post over 1500 words? If yes, do you have ≥3 links?
+3. **Zero-link sections:** List every section with zero links. For each:
+   - How many factual claims does it have?
+   - If 3+: **you failed. Go back to Step 6 for this section. Do not present.**
+   - If <3: Explain why no link is needed (opinion, common knowledge, etc.)
+4. **Honest gut check:** If you showed this post to the user right now, would they
+   say "where are the links?" If the answer is yes, you are not done.
+
+> **If you cannot pass all 4 checks, DO NOT present the artifact.**
+> Go back to Step 6 and search harder for the failing sections.
+
+---
+
 ## Now Present the Artifact
 
 After completing this step:
 1. Update the draft artifact with all link audit fixes
 2. Set `RequestFeedback: true` on the artifact
 3. Present both audit summaries in your response message:
-   - **Claim Audit** (from Step 4)
+   - **Claim Audit** (from Step 5)
    - **Link Audit** (from this step)
 4. Tell the user: "Blog post is ready for review. Leave inline comments on anything you want changed."
 5. Do NOT summarize the blog post back to the user. They can read it themselves.
@@ -152,4 +231,4 @@ You have completed this step when:
 - [ ] Artifact is presented with `RequestFeedback: true`
 - [ ] Both audit summaries are shown in response message
 
-**→ Done. Await user feedback or proceed to export when approved.**
+**→ Proceed to Step 8: read `steps/08-seo-title.md`**

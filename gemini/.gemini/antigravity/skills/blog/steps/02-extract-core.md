@@ -1,5 +1,10 @@
 # Step 2 — Extract the Core
 
+> **Rules in play (from SKILL.md):**
+> - R10: NEVER overstate evidence for rhetorical effect. Tone and facts are independent.
+> - R5: Link your claims. Every factual claim needs proof.
+> - R4: Transform, don't transcribe. A blog post is not a cleaned-up transcript.
+
 Before writing anything, identify:
 
 - **The central argument or thesis** — what is this post actually saying?
@@ -13,12 +18,17 @@ You MUST:
 - Strip all sponsor reads, self-promotion, and tangential rants
 - Reorganize the structure (spoken content rambles; written content flows)
 - Preserve the original speaker's opinions and arguments but restructure for reading
+- **NEVER name the source speaker in the draft.** The transcript is raw material, not
+  the subject. You are writing an ORIGINAL blog post that happens to use this transcript
+  as source material. "ThePrimeagen said X" is a video recap. "X happened" is a blog post.
+  If you catch yourself writing "[Speaker] pointed out" or "[Speaker] raised", you are
+  transcribing, not transforming. Delete the attribution and state the argument directly.
 
 ---
 
 ## Claim Extraction and Pre-Verification (MANDATORY OUTPUT)
 
-> **This is the early-warning system.** Step 4 is the formal Claim Audit, but garbage
+> **This is the early-warning system.** Step 5 is the formal Claim Audit, but garbage
 > claims that enter the draft unchecked waste everyone's time. This step catches the
 > obvious ones BEFORE you write a single sentence around them.
 
@@ -49,7 +59,7 @@ You MUST:
 
 - **Minimum 1 search query per Core claim.** You MUST run `search_web` for each one. Mental verification ("I know this is true") is not verification.
 - **If a Core claim cannot be verified, flag it NOW.** Write `❌ DROP` or `⚠️ NEEDS SOURCE` in the table. Do NOT carry unverified Core claims into the draft.
-- **You do NOT need to find URLs yet.** That's Step 5. You just need to confirm the claim exists in reality (i.e., search results mention the same fact from independent sources).
+- **You do NOT need to find URLs yet.** That's Step 6. You just need to confirm the claim exists in reality (i.e., search results mention the same fact from independent sources).
 - **The table is your proof.** No table = no verification happened. The same brain that read the transcript is not allowed to silently "confirm" claims without searching.
 
 ---
@@ -86,4 +96,4 @@ You have completed this step when:
 - [ ] Flagged/dropped claims are marked in the table
 - [ ] Extraction presented to user and confirmation requested
 
-**→ Proceed to Step 3: read `steps/03-write-draft.md`**
+**→ Proceed to Step 3: read `steps/03-landscape-scan.md`**

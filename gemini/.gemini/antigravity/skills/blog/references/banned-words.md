@@ -49,6 +49,21 @@ Delete on sight. If you catch yourself using any of these, rephrase immediately.
 - **Tricolon** — grouping ideas in threes ("clear, concise, and actionable"). Restructure.
 - **Uniform paragraph lengths** — mix 1-sentence paragraphs with 3-4 sentence ones.
 
-## Self-Check
+## Self-Check (MANDATORY — structured output required)
 
-After writing, search the draft for every word and phrase listed above. If any appear, you missed one. Fix it.
+After writing, search the draft for EVERY word and phrase listed above. Produce a scan
+results table as proof:
+
+| # | Banned item | Found? | Location (¶ or section) | Fix applied |
+|---|---|---|---|---|
+| 1 | delve | No | — | — |
+| 2 | tapestry | No | — | — |
+| 3 | nuanced | Yes | ¶3 "a nuanced take" | ✅ rewritten to "a specific take" |
+| ... | ... | ... | ... | ... |
+
+**Rules:**
+- List EVERY banned item from this file. Not just the ones you found.
+- If you report "0 hits" without producing the full table, you skipped the scan.
+- "I checked mentally" is not a scan. The table is the proof. **No table = no scan.**
+- This table is required by Step 3 (Scan 2). If you're reading this file during
+  Step 3, the table goes in your response, not in the artifact.

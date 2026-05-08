@@ -8,10 +8,10 @@ This is the number one failure mode of the blog workflow. It has happened before
 
 ## Why This Happens (Understand the Root Cause)
 
-- `search_web` (AG) / `WebSearch` (CC) returns grounding redirect URLs (`vertexaisearch.cloud.google.com/grounding-api-redirect/...`), NOT the actual destination URLs.
-- You CANNOT extract the real URL from those redirects.
-- So your brain pattern-matches: "the source is anthropic.com" + "the topic is Mythos" = "the URL must be anthropic.com/research/claude-mythos-preview". That is FABRICATION. You invented a path. It doesn't exist. You do this EVERY time and you are WRONG every time.
-- This is not a knowledge problem. It is a mechanical limitation. You literally do not have the real URL. Stop pretending you do.
+- `search_web` (AG) / `WebSearch` (CC) returns grounding redirect URLs (`vertexaisearch.cloud.google.com/grounding-api-redirect/...`), NOT the actual destination URLs in plain text.
+- **These redirect URLs CAN be resolved.** `read_url_content` follows the redirect and loads the real page. This is the correct approach. USE IT.
+- The failure pattern: instead of passing the redirect URL to `read_url_content`, you pattern-match: "the source is anthropic.com" + "the topic is Mythos" = "the URL must be anthropic.com/research/claude-mythos-preview". That is FABRICATION. You invented a path. It doesn't exist. You do this EVERY time and you are WRONG every time.
+- **The fix is simple:** Take the `vertexaisearch.cloud.google.com/grounding-api-redirect/...` URL from search citations → pass it to `read_url_content` → it resolves to the real page → you have a verified URL. No guessing required.
 
 ---
 
@@ -20,9 +20,10 @@ This is the number one failure mode of the blog workflow. It has happened before
 ### 1. Find the URL
 
 It MUST come from one of these sources and NOWHERE else:
+- **A `search_web` redirect URL resolved via `read_url_content`:** Take the `vertexaisearch.cloud.google.com/grounding-api-redirect/...` URL from search citations, pass it to `read_url_content`. It follows the redirect and loads the real page. This is the PRIMARY method.
 - A `search_web` / `WebSearch` result that contains the FULL, EXACT URL (not a redirect, not a domain name, the actual path)
 - A `read_url_content` / `WebFetch` response that successfully loaded a page (200 status)
-- User-provided URLs from the conversation
+- User-provided URLs from the conversation (verified in their browser)
 
 ### 2. Verify the URL
 
@@ -41,6 +42,8 @@ You have exactly two options:
 ### 4. NEVER Reconstruct a URL from Domain + Topic
 
 This is the core failure pattern. You see "schneier.com" in search results and construct "schneier.com/blog/archives/2026/04/anthropic-mythos.html". THAT PATH IS FABRICATED. You made it up. The fact that it "looks right" is exactly why it's dangerous. If the full path didn't come from a search result or a successful `read_url_content` / `WebFetch`, it doesn't exist as far as you're concerned.
+
+**The correct approach:** Your `search_web` results contain `vertexaisearch.cloud.google.com/grounding-api-redirect/...` citation URLs. Pass those DIRECTLY to `read_url_content`. It follows the redirect and loads the real page. You get the verified content AND the real URL without guessing anything.
 
 ---
 
