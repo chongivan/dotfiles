@@ -164,3 +164,6 @@ source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
 
 # zsh-cc plugin — Claude Code workspace manager
 source "$HOME/dev/iv/open_source/zsh-cc/cc.plugin.zsh"
+
+# zsh-codex plugin — Codex Desktop workspace manager
+source "$HOME/dev/iv/open_source/zsh-codex/codex.plugin.zsh"
