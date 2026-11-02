@@ -29,6 +29,88 @@ Not every post needs interactive components. Use this matrix:
 
 ---
 
+## Visual Laziness Firewall
+
+When a post needs multiple visuals, the agent must design a visual system, not
+stamp the same mini-slide repeatedly.
+
+### Match Visual Grammar to Argument
+
+| Argument Job | Better Visual Grammar | Lazy Failure Mode |
+|---|---|---|
+| Show a boundary being crossed | Trust-boundary map, containment diagram | Generic numbered flow |
+| Show one event scaling outward | Fan-out path, blast-radius map, distribution tree | Same card row as every other graphic |
+| Show upstream/downstream inheritance | Split-lane chain, dependency stack, causal path | Four circles on a line |
+| Compare costs or quantities | Bar comparison, table, slopegraph, ranked cards | Decorative stat boxes |
+| Show ownership/control | Network graph, hub-and-spoke, ownership map | Timeline |
+| Show remediation choices | Decision split, before/after, control checklist | Another process flow |
+
+If two adjacent visuals share the same grammar, one is probably wrong. Redesign
+one unless the user explicitly requested a matched series.
+
+### Thumbnail Test
+
+Zoom out mentally to thumbnail size. If graphics 1, 2, and 3 all read as:
+
+- dark card
+- framed SVG stage
+- neon boxes
+- arrows
+- legend row
+- caption
+
+then the visual system has failed. The reader will feel repetition before they
+parse the content.
+
+At thumbnail size, each visual should be distinguishable by silhouette:
+
+- boundary map: one dominant perimeter or enclosure
+- distribution path: long directional movement or fan-out
+- exploit chain: split lane, dependency stack, or handoff
+- ownership graph: central hub or network
+- release gates: checkpoints/barriers
+- verdict: split decision or contrast
+
+### Spacing Craft Rules
+
+Every diagram must pass these before shipping:
+
+- Text inside a box has a minimum visible padding band on all sides.
+- Multi-line labels have separate vertical slots. Do not cram eyebrow, main label,
+  and sublabel into a shallow box.
+- Arrowheads stop before box borders or attach cleanly to the centerline. They do
+  not pierce text, touch labels, or look like accidental overlaps.
+- Callouts sit outside primary boundaries unless the overlap is the point.
+- Dividers do not collide with arrows or callouts.
+- Top captions have breathing room above and below.
+- The legend supports the visual, but the main diagram must make sense before the
+  legend is read.
+- Mobile is not "shrink the SVG." Use a separate stacked layout when SVG text
+  becomes too small.
+
+### Browser QA Is Required
+
+Do not trust code inspection. Do not trust build success. Do not trust "looks
+right in my head."
+
+For every visual:
+
+1. Inspect the rendered page in a browser.
+2. Check desktop article width.
+3. Check mobile width.
+4. Look specifically for:
+   - cramped internal text
+   - labels touching boundaries
+   - arrowhead collisions
+   - repeated visual formats
+   - legends doing work the diagram should do
+   - excessive dead space
+   - mobile text too small to read
+
+If Chrome is available, use the `chrome-connector` skill for this QA.
+
+---
+
 ## Architecture: MDX + Astro Islands
 
 The site uses **Astro** with **@astrojs/mdx** and **@astrojs/react**. Blog posts
@@ -223,3 +305,7 @@ const containerStyle: React.CSSProperties = {
 | Use `setInterval` for animations | Use `requestAnimationFrame` |
 | Ship JS for static decorations | Use CSS animations or inline SVG in `.md` |
 | Force visuals into every post | Some posts are pure prose. That's fine. |
+| Reuse the same framed-card diagram for every illustration | Give each visual a distinct grammar tied to its argument |
+| Let the legend explain what the diagram fails to show | Put the core argument in the main visual |
+| Shrink desktop SVGs for mobile | Build a mobile-specific stacked layout |
+| Ship cramped text because the build passes | Increase box height, reduce copy, or change the layout |

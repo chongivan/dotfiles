@@ -8,7 +8,8 @@
 > **This step is about DISCOVERY, not VERIFICATION.**
 > You are looking for angles, opinions, and perspectives that exist OUTSIDE the source
 > material. Step 5 (Claim Audit) and Step 6 (Source and Link) handle verification later.
-> Here, you just need to find what's out there and let the user pick.
+> Here, you need to find what's out there, think deeply about what would make the
+> piece stronger, and recommend the angles to use.
 
 ## ⛔ THIS STEP IS MANDATORY — NO EXCEPTIONS
 
@@ -20,7 +21,7 @@
 > If the topic genuinely has zero external coverage (e.g., a deeply personal
 > anecdote with no public dimension), the scan will simply return few results.
 > That's fine. The scan still runs. You report what you found (even if it's
-> "2 tangentially related threads"). The user still picks.
+> "2 tangentially related threads"). You still recommend what to use.
 >
 > **"I didn't find much" is a valid scan result. "I didn't look" is not.**
 
@@ -76,7 +77,7 @@ a company response, someone leaving a platform, a policy change, a related outag
 
 ---
 
-## Phase 3: Present the Menu (MANDATORY OUTPUT)
+## Phase 3: Present the Results (MANDATORY OUTPUT)
 
 Present ALL findings as a numbered list, grouped by category. Each item gets:
 - A number (sequential across all categories)
@@ -109,38 +110,63 @@ Total findings: [N]
 Search queries used: [N] of 10 max
 ```
 
-### Rules for the menu
+### Rules for the results
 
 - **Minimum 3 findings, maximum 15.** If you found fewer than 3 useful items, say so
   and explain why. If you found more than 15, cut the weakest ones.
 - **Each finding must be independently verifiable.** "People are upset" is not a finding.
   "Mitchell Hashimoto announced Ghostty is leaving GitHub, citing chronic reliability issues"
   is a finding.
-- **Do NOT editorialize.** Present what you found, not what you think about it. The user
-  decides what matters.
-- **Do NOT pre-weave anything into the draft.** This step produces a menu. The user picks.
-  The next step (Write Draft) weaves the approved items in.
+- **Do NOT editorialize inside the grouped findings.** Present what you found cleanly
+  first, then give your judgment in the recommendation section.
+- **Do NOT pre-weave anything into the draft.** This step produces results and a
+  recommendation. The next step (Write Draft) weaves the approved items in.
 
 ---
 
-## Phase 4: User Selection (MANDATORY — STOP AND WAIT)
+## Phase 4: Recommendation (MANDATORY OUTPUT)
 
-After presenting the menu, ASK:
+After presenting the Landscape Scan Results, do NOT ask the user to pick numbered
+items. Instead, think deeply and produce a recommendation:
 
-> **Which items should I weave into the draft? Give me the numbers (e.g., "use 1, 3, 7").**
-> You can also tell me to skip all of them, or add angles I missed.
+- Choose the findings that will make the draft strongest.
+- Explain why each recommended item earns a place.
+- Explain which tempting findings you would skip and why.
+- Distill the recommended editorial shape in 1-2 sentences.
 
-**You MUST wait for the user to respond.** Do NOT proceed to Step 4 until the user picks.
+Use this format:
 
-If the user is silent for one message, ask once. If still silent, proceed with the
-findings marked 🔵 (Key Developments) only, since those are factual events that strengthen
-the post regardless of editorial preference.
+```
+## 🧭 MY RECOMMENDATION
+
+Use: [numbers]
+
+Why:
+- [#] [reason this strengthens the draft]
+- [#] [reason this strengthens the draft]
+
+Skip:
+- [#] [reason to leave it out]
+
+Editorial shape: [1-2 sentences describing the resulting post]
+```
+
+Then ask:
+
+> **Want me to proceed with this recommendation, or change the mix?**
+
+**You MUST wait for the user to respond.** Do NOT proceed to Step 4 until the user
+approves the recommendation or gives changes.
+
+If the user is silent for one message, ask once. If still silent, proceed with your
+recommendation, since the recommendation is the editorial default.
 
 ---
 
 ## Output: Approved Angles List
 
-After the user picks, produce this summary that Step 4 (Write Draft) will use:
+After the user approves or changes the recommendation, produce this summary that
+Step 4 (Write Draft) will use:
 
 ```
 ## ✅ APPROVED ANGLES (for Step 4)
@@ -150,12 +176,12 @@ After the user picks, produce this summary that Step 4 (Write Draft) will use:
 | 3 | 🟡 Angle | [brief] | [where to search in Step 6] |
 | 7 | 🔵 Development | [brief] | [where to search in Step 6] |
 
-User instruction: [any specific guidance the user gave, e.g., "use 7 but don't make it the focus"]
+User instruction: [approval of recommendation or any specific guidance the user gave, e.g., "use 7 but don't make it the focus"]
 ```
 
-> **Step 4 (Write Draft) MUST incorporate every item in this list.** If the user approved
-> it, it goes in the draft. The approved angles SUPPLEMENT the thesis from Step 2. They
-> do not replace it.
+> **Step 4 (Write Draft) MUST incorporate every item in this list.** If it is approved
+> through the recommendation or user changes, it goes in the draft. The approved angles
+> SUPPLEMENT the thesis from Step 2. They do not replace it.
 
 ---
 
@@ -164,9 +190,10 @@ User instruction: [any specific guidance the user gave, e.g., "use 7 but don't m
 You have completed this step when:
 - [ ] 5-10 web searches were executed
 - [ ] Findings are grouped into the 4 categories (🔴🟢🟡🔵)
-- [ ] Numbered menu is presented to the user
-- [ ] User has selected which items to include (or default applied after silence)
+- [ ] Numbered Landscape Scan Results are presented to the user
+- [ ] Recommendation is produced with use/skip reasoning and editorial shape
+- [ ] User has approved or changed the recommendation (or default applied after silence)
 - [ ] Approved Angles List is produced with all selected items
-- [ ] No findings were pre-woven into the draft (menu only, no draft changes)
+- [ ] No findings were pre-woven into the draft (results and recommendation only, no draft changes)
 
 **→ Proceed to Step 4: read `steps/04-write-draft.md`**

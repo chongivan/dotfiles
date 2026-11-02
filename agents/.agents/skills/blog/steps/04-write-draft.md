@@ -33,6 +33,10 @@ Use `view_file` (AG) / `Read` (CC) to load each one. Do NOT proceed until you ha
 - No tricolon patterns (grouping ideas in threes like "clear, concise, and actionable")
 - Avoid uniform paragraph lengths. Mix 1-sentence paragraphs with 3-4 sentence ones
 - Use fragments when they hit harder than full sentences. Like this.
+- Ban polished AI cadence, especially neat contrast formulas like "X is not Y. It's Z."
+- Ban performed punchiness: "No X. No Y. Just Z.", "Not a X. Not a Y. A Z.", and cinematic strawmen that exist only so the writer can knock them down.
+- If a sentence sounds like a pull quote generated for LinkedIn, rewrite it from the concrete annoyance instead.
+- Do not end sections with generic lesson sentences. Land a judgment, a consequence, or a concrete image.
 
 ## Content Integrity
 
@@ -166,6 +170,41 @@ If ANY found: **this is a Rule 4 violation (transform, don't transcribe).** The 
 is raw material, not the subject. Rewrite every flagged sentence to present the argument
 directly without attribution. "X said Y happened" becomes "Y happened."
 
+### Scan 6: AI Cadence Kill Pass
+
+Search the draft for polished AI sentence architecture. This scan is not optional.
+Do not merely search for banned words. Look for the shapes that make text sound
+machine-smoothed.
+
+Flag and fix:
+- "X is not Y. It's Z."
+- "Not X, but Y."
+- "No X. No Y. Just Z."
+- "Not a X. Not a Y. A Z."
+- Vivid but generic strawmen like "movie hacker", "mainframe nonsense", "sci-fi", or "Hollywood version" unless the post is literally about those things
+- "The real story is..."
+- "The mature answer is..."
+- "The key is..."
+- "This is where..."
+- "At the end of the day..."
+- "The future of..."
+- Any sentence that sounds like a LinkedIn pull quote
+- Any paragraph that explains both sides politely before taking a position
+
+Produce this table:
+
+| # | AI-cadence pattern | Found text | Fix applied |
+|---|---|---|---|
+| 1 | X is not Y. It's Z. | "Markdown's superpower is not beauty. It's source readability." | "Markdown works because you can open the file and know what it says." |
+
+If none are found, produce:
+```
+AI cadence scan: 0 found ✅
+Hostile read: [one paragraph explaining why the draft does not sound machine-smoothed, with one sentence specifically checking for performed punchiness and negative-contrast patterns]
+```
+
+If you cannot write the hostile read without sounding defensive, the scan failed.
+
 ---
 
 ## Completion Criteria
@@ -177,6 +216,7 @@ You have completed this step when:
 - [ ] Post-writing banned word sweep completed (FULL TABLE produced)
 - [ ] Post-writing tricolon scan completed (result reported)
 - [ ] Post-writing paragraph variance check completed (result reported)
+- [ ] AI cadence kill pass completed (table or hostile-read result reported)
 - [ ] `[→LINK]` and `[→LINK: NEW]` markers are placed on claims needing sources
 - [ ] All scan fixes applied to draft artifact
 

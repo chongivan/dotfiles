@@ -1,0 +1,10 @@
+{
+  "version": "2.15.0",
+  "upstream": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "release": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/releases/tag/v2.15.0",
+  "commit": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+  "installer": "ui-ux-pro-max-cli@2.15.0 init --ai codex --offline",
+  "installedOn": "2026-10-03",
+  "localAdjustment": "Search examples use absolute global skill path so they work from any project; instructions otherwise author-generated.",
+  "included": "Only ui-ux-pro-max; companion skills excluded."
+}

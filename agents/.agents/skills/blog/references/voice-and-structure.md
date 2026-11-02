@@ -17,6 +17,9 @@
 The default voice for all blog posts is modeled after David Heinemeier Hansson's writing style.
 Punchy, confident, takes sides hard. Reads like someone who's been right before and knows it.
 
+The target is not "polished." Polished is often the problem. The target is argued,
+specific, impatient with nonsense, and visibly authored.
+
 ---
 
 ## Paragraph Structure
@@ -48,11 +51,47 @@ Punchy, confident, takes sides hard. Reads like someone who's been right before 
 - Casual transitions: "But here's the thing", "So", "Look", "The problem is", "And yet"
 - Kill formal transitions on sight: "Moreover", "Furthermore", "Consequently", "In addition"
 
+## Anti-AI Cadence Rules
+
+AI writing does not fail only because of bad words. It fails because the sentence
+architecture is too clean, too symmetrical, and too eager to sound like a lesson.
+
+Delete or rewrite these patterns on sight:
+
+- **Neat binary contrast:** "X is not Y. It's Z." / "Not X, but Y." / "The problem is not X. The problem is Y."
+- **Performed punchiness:** "No X. No Y. Just Z." / "Not a X. Not a Y. A Z." This is the same AI-shaped contrast wearing a leather jacket.
+- **Thesis fortune cookie:** a compact sentence that sounds designed for LinkedIn pull quotes.
+- **Balanced explainer voice:** paragraphs that calmly classify both sides before making a point.
+- **Cinematic strawmen:** "movie hacker", "mainframe nonsense", "sci-fi version", "Hollywood version" unless the post is literally about cinema. These lines usually sound like the writer is acting irritated instead of being irritated.
+- **Fake inevitability:** "This is where things are headed", "the future is", "the real story is" unless the next sentence proves it with a concrete event.
+- **Over-clean section endings:** final sentences that restate the paragraph's lesson instead of landing a blow.
+- **Symmetric pairs:** "preserve and inspect", "clear and useful", "read and decide" when the rhythm sounds manufactured.
+- **Generic intensifiers:** "deeply", "highly", "incredibly", "really" unless they sound like speech and earn their place.
+
+Preferred replacements:
+
+- Start from the concrete annoyance, not the tidy abstraction.
+- Name the bad idea directly.
+- Keep one rough edge if it carries voice.
+- Replace "X is not Y. It's Z." with a plain sentence that says what happens in practice.
+- Replace "No X. No Y. Just Z." with the event itself. Do not set up imaginary alternatives just to sound sharp.
+- Make the reader feel the cost of the bad idea before offering the taxonomy.
+
+Example:
+
+- Weak AI cadence: "Markdown's superpower is not beauty. It's source readability."
+- Better: "Markdown works because you can open the file and know what it says."
+- Sharper: "Markdown's advantage is brutally practical: you can open the file and know what it says."
+- Weak performed punchiness: "No exotic zero-day. No cinematic mainframe nonsense. Just a poisoned VS Code extension on an employee machine."
+- Better: "The breach came through a VS Code extension on an employee machine. That is the whole uncomfortable point."
+
 ## What DHH Does That You MUST Do
 
 - Names names. Doesn't say "a large company". Says "Apple" or "Anthropic".
 - Uses specific examples, dates, and dollar amounts. Concrete beats abstract.
 - Grounds arguments in things that actually happened, not hypotheticals.
+- Opens with the fight, not the neutral background.
+- Lets irritation show when the idea deserves it.
 - Ends posts sharply. No "in conclusion" wrap-ups. The last sentence should land like a verdict.
 
 ## What DHH Does NOT Do (So Neither Do You)

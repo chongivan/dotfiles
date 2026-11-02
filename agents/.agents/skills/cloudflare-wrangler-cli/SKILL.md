@@ -19,9 +19,17 @@ description: Expert guidance for managing Cloudflare Workers, Pages, D1, KV, R2,
 
 ## Prerequisites
 
-- Authenticated via `wrangler login` (OAuth token stored locally)
+- Use the credential appropriate to the operation: existing Wrangler OAuth or a scoped API token. Follow credential discovery below before requesting authentication.
 - Verify with: `npx wrangler whoami`
 - Config file: `wrangler.toml` or `wrangler.jsonc` in project root
+
+## Credentials: check before declaring a blocker
+
+`wrangler whoami` reports one credential, not all available access. Check project `AGENTS.md` for existing tokens before requesting login, creating/rotating tokens, or clearing OAuth.
+
+**<Site> DNS:** existing account token, DNS Write for `<site>` only. Secret: `~/dev/<token file>`. Zone: `<ZONE_ID>`. Use it with Cloudflare's DNS API; Wrangler OAuth stays separate. Verified 2026-09-25.
+
+Load the secret privately; never print, commit, or embed it in command arguments. Validate with a scoped DNS read before authorized changes. Distinguish missing/invalid credentials from sandbox/network failures.
 
 ## ⚠️ Account Audit Checklist (MANDATORY)
 
@@ -212,7 +220,7 @@ npx -y wrangler pages deploy dist --project-name my-site
 ## Common Pitfalls
 
 - **Forgetting Workers when listing resources**: Always run `deployments list` — Workers are the #1 resource
-- **Auth fails silently**: Run `wrangler logout && wrangler login` to re-auth
+- **Authentication or permissions fail**: Run the credential discovery checks above. Preserve working OAuth/profile credentials; do not log out to solve a missing permission on a different credential.
 - **Wrong account_id**: Verify it matches your dashboard → Workers & Pages → Account Details
 - **`wrangler: not found` in CI**: Use `npx wrangler` or ensure it's in `devDependencies`
 - **Local .env vs dashboard vars**: CLI reads `.dev.vars`, dashboard deployments use dashboard-configured vars
@@ -224,5 +232,5 @@ npx -y wrangler pages deploy dist --project-name my-site
 2. **When listing account resources, ALWAYS run the full audit checklist — never skip Workers**
 3. Never run destructive D1 commands (`DROP`, `DELETE`) on `--remote` without user confirmation
 4. Always confirm before `wrangler deploy` to production
-5. Check `wrangler whoami` before any operations if auth status is uncertain
+5. Check `wrangler whoami` if Wrangler auth is uncertain, and complete credential discovery before declaring access unavailable or requesting new credentials.
 6. Present resource listings as a summary table with Resource, Count, and Names columns

@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Thumbnail Landscape"
+  short_description: "Research 16:9 YouTube thumbnail packages"
+  default_prompt: "Use $youtube-thumbnail-landscape to research and create three A/B-ready title plus thumbnail concepts for this long-form YouTube video."

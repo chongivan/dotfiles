@@ -1,0 +1,3 @@
+display_name: Watch Video
+short_description: Analyze videos with transcript plus sampled frames.
+default_prompt: /watch ./demo.mp4 summarize what happens visually and verbally

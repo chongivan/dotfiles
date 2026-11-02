@@ -145,6 +145,14 @@ If the user confirms with `yes`, `ok`, `commit`, or similar, execute all commits
 
 After all commits succeed, ask `Push to origin? (y/n)` unless the user already asked to push.
 
+Post-push reporting is a mandatory pause point. Before any final answer after a push:
+
+1. Run `git remote get-url origin`.
+2. Run `git log --format='%h%x09%s' -N`, where `N` is the number of commits created.
+3. Get the pushed range from the successful `git push` output.
+4. Run `git status --short --untracked-files=all`.
+5. Render the concise summary table below before saying the task is done.
+
 After committing, or after pushing if requested, show a concise summary table:
 
 ```text
