@@ -1,0 +1,3 @@
+display_name: YouTube Niche Scout
+short_description: Rank YouTube niche ideas.
+default_prompt: Scout YouTube niche ideas from seed phrases, score demand and competition, and return ranked video angles.

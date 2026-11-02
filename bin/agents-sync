@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# agents-sync — let Claude Code see skills that live in the shared .agents/skills folders.
+#
+# Source of truth (read natively by Codex and other agentskills.io clients):
+#   global : ~/.agents/skills/<name>          (stowed from ~/.dotfiles/agents)
+#   project: <repo>/.agents/skills/<name>
+#
+# Claude Code only reads ~/.claude/skills and <repo>/.claude/skills, so this script
+# mirrors each skill there as a symlink (absolute for global, relative for project
+# so the link can be committed). It never deletes real directories, and never touches
+# Claude Code's own folders (synced/, .trash/, .system/).
+#
+# Usage: agents-sync [--global] [--project [DIR]] [--quiet]
+#   no flags  = --global plus --project for the git repo containing $PWD (if any)
+
+set -uo pipefail
+
+QUIET=0 DO_GLOBAL=0 DO_PROJECT=0 PROJECT_DIR=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --global)  DO_GLOBAL=1 ;;
+    --project) DO_PROJECT=1; if [ $# -gt 1 ] && [ "${2#-}" = "$2" ]; then PROJECT_DIR=$2; shift; fi ;;
+    --quiet|-q) QUIET=1 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    *) echo "agents-sync: unknown option $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+if [ $DO_GLOBAL = 0 ] && [ $DO_PROJECT = 0 ]; then DO_GLOBAL=1; DO_PROJECT=1; fi
+
+log() { [ "$QUIET" = 1 ] || printf '%s\n' "$*"; }
+
+# sync_dir SRC DST LINK_PREFIX
+#   SRC          directory holding <name>/SKILL.md
+#   DST          Claude Code skills directory to populate
+#   LINK_PREFIX  what the symlink target should start with: "$SRC" for absolute
+#                links, or a relative prefix such as ../../.agents/skills
+sync_dir() {
+  local src=$1 dst=$2 prefix=$3 s name target link cur
+  [ -d "$src" ] || return 0
+  mkdir -p "$dst"
+
+  # add or refresh one link per skill
+  for s in "$src"/*/; do
+    s=${s%/}; name=$(basename "$s")
+    [ -f "$s/SKILL.md" ] || continue
+    target="$prefix/$name"; link="$dst/$name"
+    if [ -L "$link" ]; then
+      cur=$(readlink "$link")
+      [ "$cur" = "$target" ] && continue
+      ln -sfn "$target" "$link" && log "relink  $name"
+    elif [ -e "$link" ]; then
+      log "SKIP    $name  (real folder in $dst; move it into $src to dedupe)"
+    else
+      ln -s "$target" "$link" && log "link    $name"
+    fi
+  done
+
+  # prune links we own that no longer have a source: dangling, or pointing at a
+  # skills folder (ours, or the retired antigravity shim) under a name SRC lacks
+  for link in "$dst"/* "$dst"/.[!.]*; do
+    [ -L "$link" ] || continue
+    name=$(basename "$link"); cur=$(readlink "$link")
+    if [ ! -e "$link" ]; then
+      rm "$link" && log "prune   $name  (dangling -> $cur)"; continue
+    fi
+    [ -f "$src/$name/SKILL.md" ] && [ "$cur" = "$prefix/$name" ] && continue
+    case "$cur" in
+      *"/.agents/skills/"*|*"/.dotfiles/"*|"$prefix/"*)
+        rm "$link" && log "prune   $name  (stale -> $cur)" ;;
+    esac
+  done
+}
+
+if [ $DO_GLOBAL = 1 ]; then
+  log "# global: ~/.agents/skills -> ~/.claude/skills"
+  sync_dir "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.agents/skills"
+fi
+
+if [ $DO_PROJECT = 1 ]; then
+  root=""
+  if [ -n "$PROJECT_DIR" ]; then
+    root=$(git -C "$PROJECT_DIR" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PROJECT_DIR")
+  else
+    root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+  fi
+  if [ -n "$root" ] && [ -d "$root/.agents/skills" ]; then
+    log "# project: $root/.agents/skills -> $root/.claude/skills"
+    sync_dir "$root/.agents/skills" "$root/.claude/skills" "../../.agents/skills"
+  fi
+fi

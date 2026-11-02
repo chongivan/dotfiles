@@ -1,0 +1,7 @@
+interface:
+  display_name: "CH Character"
+  short_description: "Generate simple puppet characters"
+  brand_color: "#DF1F1F"
+  default_prompt: "Use $ch-character to create a simple cutout puppet character of a person holding a toothbrush with an evil look."
+policy:
+  allow_implicit_invocation: true

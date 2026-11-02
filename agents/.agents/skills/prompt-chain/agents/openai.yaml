@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prompt Chain"
+  short_description: "Run big tasks as checkpointed step-by-step workflows."
+  default_prompt: "Use /prompt-chain for this task: first explain your understanding and checkpoint plan, then wait for my OK before starting."

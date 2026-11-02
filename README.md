@@ -10,8 +10,11 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 | `p10k` | `.p10k.zsh` | Powerlevel10k prompt theme |
 | `git` | `.gitconfig` | Git user, aliases, LFS |
 | `mise` | `.config/mise/config.toml` | Runtime versions (node, python, etc.) |
-| `agents` | `.agents/skills/` | Canonical AI agent skills for Codex and other skill-based agents |
-| `gemini` | `.gemini/` | Antigravity global workflows, MCP config, rules, and compatibility skill shims |
+| `agents` | `.agents/skills/` | Canonical AI agent skills, shared by Codex and Claude Code |
+| `claude` | `.claude/CLAUDE.md` | Claude Code global rules |
+| `codex` | `.codex/AGENTS.md` | Codex global rules |
+
+`bin/agents-sync` is not a Stow package; it is referenced by absolute path.
 
 ## Setup on a new machine
 
@@ -24,140 +27,82 @@ git clone git@github.com:chongivan/dotfiles.git ~/.dotfiles
 
 # 3. Stow all packages
 cd ~/.dotfiles
-stow zsh p10k git mise agents gemini
+stow zsh p10k git mise agents claude codex
+
+# 4. Mirror skills into Claude Code
+~/.dotfiles/bin/agents-sync --global
 ```
 
-## AI Agent Skills and Workflows
+Then add the `SessionStart` hook from the section below to `~/.claude/settings.json`.
 
-This repo keeps AI-agent instructions in a tool-neutral source package, then exposes them to each app with Stow.
+## AI Agent Skills
 
-### Canonical Source
-
-Real skill files live here:
+One folder is the source of truth for every skill, whichever harness created it:
 
 ```text
 agents/.agents/skills/<skill-name>/SKILL.md
 ```
 
-Treat this as the source of truth. Edit skills here when possible.
+Edit skills there. `SKILL.md` has YAML frontmatter with `name:` (matches the folder, kebab-case) and a single-quoted `description:`. Codex skills may also carry `agents/openai.yaml`; Claude Code ignores it.
 
-After running `stow agents`, Codex sees them at:
+### How each harness sees them
 
-```text
-~/.agents/skills/<skill-name>
--> ~/.dotfiles/agents/.agents/skills/<skill-name>
+| Harness | Reads | Gets there via |
+|---|---|---|
+| Codex | `~/.agents/skills` (native, per the Agent Skills convention) | `stow agents` |
+| Claude Code | `~/.claude/skills` only | `bin/agents-sync --global` makes one symlink per skill |
+| Codex, project | `<repo>/.agents/skills` | create skills there directly |
+| Claude Code, project | `<repo>/.claude/skills` only | `bin/agents-sync --project <repo>` adds relative symlinks `../../.agents/skills/<name>`, which are committed |
+
+Claude Code does not read `.agents/skills` at any scope as of v2.1.316 (tracked in anthropics/claude-code#31005). `agents-sync` is the bridge. It only creates and prunes symlinks; it never deletes a real folder, and it leaves Claude Code's own `synced/` and `.trash/` alone. If Claude Code gains native `.agents/skills` support, delete the symlinks and nothing else changes.
+
+### Creating a skill
+
+Global:
+
+```bash
+mkdir -p ~/.dotfiles/agents/.agents/skills/<name>
+$EDITOR ~/.dotfiles/agents/.agents/skills/<name>/SKILL.md
+cd ~/.dotfiles && stow -R agents && bin/agents-sync --global
 ```
 
-### Antigravity Compatibility
+Project:
 
-Antigravity still expects skills under:
-
-```text
-~/.gemini/antigravity/skills/<skill-name>
+```bash
+mkdir -p <repo>/.agents/skills/<name>
+$EDITOR <repo>/.agents/skills/<name>/SKILL.md
+~/.dotfiles/bin/agents-sync --project <repo>
 ```
 
-The `gemini` package keeps compatibility shims:
+Both `CLAUDE.md` and `AGENTS.md` in this repo carry the same rule, so Claude Code and Codex create skills in these places when asked. The `ag-skill-workflow-create` skill walks through it interactively.
 
-```text
-gemini/.gemini/antigravity/skills/<skill-name>
--> ../../../../agents/.agents/skills/<skill-name>
+### Keeping Claude Code current automatically
+
+`~/.claude/settings.json` runs `agents-sync` at every session start:
+
+```json
+"hooks": {
+  "SessionStart": [{ "hooks": [{
+    "type": "command",
+    "command": "\"$HOME/.dotfiles/bin/agents-sync\" --quiet --project \"${CLAUDE_PROJECT_DIR:-$PWD}\"; \"$HOME/.dotfiles/bin/agents-sync\" --quiet --global",
+    "timeout": 10
+  }]}]
+}
 ```
 
-After running `stow gemini`, live Antigravity paths resolve through those shims to the same canonical files:
+A skill Codex created shows up in the next Claude Code session.
 
-```text
-~/.gemini/antigravity/skills/<skill-name>
--> ~/.dotfiles/gemini/.gemini/antigravity/skills/<skill-name>
--> ~/.dotfiles/agents/.agents/skills/<skill-name>
-```
+### Third-party skills
 
-### Antigravity Global Workflows
+Installed skill sets (gstitch, Stripe, impeccable, ui-ux-pro-max) are vendored into `agents/.agents/skills/` rather than reinstalled from their source, so a clone is complete. Installers that write elsewhere (`npx skills add`, Codex `$skill-installer`) land in `~/.agents/skills` or `~/.codex/skills`; move the folder into the repo and restow.
 
-Legacy Antigravity workflows remain here:
+### Secrets
 
-```text
-gemini/.gemini/antigravity/global_workflows/*.md
-```
+Skills must not contain credentials. Reference a path to a secret (as `cloudflare-wrangler-cli` does), never the value. `.gitignore` excludes `.env`, `*.local`, keys and histories as a safety net.
 
-Skill-based agents do not load loose workflow `.md` files, so each workflow also has a converted skill:
+### Retired: Antigravity
 
-```text
-agents/.agents/skills/<workflow-name>/SKILL.md
-```
-
-Use hyphen-case skill names. For example:
-
-```text
-doc_init.md   -> agents/.agents/skills/doc-init/SKILL.md
-landing_yt.md -> agents/.agents/skills/landing-yt/SKILL.md
-```
-
-When changing a workflow that should work in Codex too, update the converted skill as well.
-
-### Shared Skills
-
-These started as skill folders and are shared by Codex and Antigravity through the canonical `agents` package:
-
-```text
-ag-model-switch
-blog
-caveman
-cloudflare-wrangler-cli
-domain-search
-google-gcloud-cli
-gstitch-design-md
-gstitch-enhance-prompt
-gstitch-react-components
-gstitch-remotion
-gstitch-shadcn-ui
-gstitch-start
-gstitch-stitch-design
-gstitch-stitch-loop
-impeccable
-mise
-read-code
-sales-proposal
-stitch-david-mcp
-yt-dlp
-```
-
-### Converted Workflows
-
-These started as Antigravity global workflow `.md` files and now also exist as skill folders under `agents/.agents/skills/`:
-
-```text
-ag-clean
-ag-skill-workflow-create
-ag-workflow-vps-sync
-agy
-agy-play-2-workspace
-astro-server-host-true
-c-frontend-design
-doc
-doc-init              # from doc_init.md
-domain-price
-dotfiles-stow-check
-favicon
-gd
-gws
-landing-yt            # from landing_yt.md
-mascot-extract-json
-mcp-install
-mem
-new-sale
-notion-mcp
-reddit-recon
-stitch
-svg-inkscape-white-img
-svg-optimize
-tell
-test
-ui-ux-pro-max
-uiux-ratio
-uiux-type-hierarchy
-web
-youtube-transcript
-```
+The former `gemini` package (Antigravity workflows and skill shims) was removed in Nov 2026. Its workflows live on as skills in `agents/.agents/skills/`; the originals are in git history.
 
 ## Managing
 
@@ -171,6 +116,9 @@ stow <package>
 # Remove symlinks for a package
 stow -D <package>
 
-# Refresh agent links after changing skills
-stow -R agents gemini
+# Refresh links after adding or renaming skills
+cd ~/.dotfiles && stow -R agents && bin/agents-sync --global
+
+# Audit symlinks and scan for secrets
+/dotfiles-stow-check   # in Claude Code or Codex
 ```

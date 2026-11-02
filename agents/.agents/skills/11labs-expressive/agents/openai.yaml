@@ -1,0 +1,4 @@
+interface:
+  display_name: "11Labs Expressive"
+  short_description: "Find narration context, then add acted ElevenLabs v3 tags."
+  default_prompt: "Use /11labs-expressive on this narration or scene file. First find where the narration belongs in the workspace, then return or add ElevenLabs-ready acted tagged text."

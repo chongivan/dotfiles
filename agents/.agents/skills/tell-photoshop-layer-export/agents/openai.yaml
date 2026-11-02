@@ -1,0 +1,4 @@
+interface:
+  display_name: "Photoshop Layer Export"
+  short_description: "Recall Photoshop layer export steps"
+  default_prompt: "Use $tell-photoshop-layer-export to remind me how to export visible Photoshop layers as individual transparent PNG files."

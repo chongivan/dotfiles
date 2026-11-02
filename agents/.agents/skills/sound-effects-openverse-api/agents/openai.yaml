@@ -1,0 +1,3 @@
+display_name: Sound Effects Openverse API
+short_description: Find legal game SFX via Openverse.
+default_prompt: Find CC0 sound effects for a game using Openverse, verify the source license, and return safe candidates with attribution metadata.

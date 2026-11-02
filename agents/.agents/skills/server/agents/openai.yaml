@@ -1,0 +1,4 @@
+interface:
+  display_name: "Server"
+  short_description: "Restart the current project dev server"
+  default_prompt: "Use $server to kill this project’s running dev servers and start it fresh."

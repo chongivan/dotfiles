@@ -22,20 +22,19 @@ Before auditing or creating/fixing any skills, read `~/.dotfiles/README.md`. It 
 Key structure to preserve:
 
 - Canonical AI skills live in `~/.dotfiles/agents/.agents/skills/<skill-name>/SKILL.md`
-- Codex sees those skills via `stow agents` at `~/.agents/skills/<skill-name>`
-- Antigravity skill compatibility shims live in `~/.dotfiles/gemini/.gemini/antigravity/skills/<skill-name>`
-- Live Antigravity skills resolve through `stow gemini` at `~/.gemini/antigravity/skills/<skill-name>`
-- Legacy AG workflows live in `~/.dotfiles/gemini/.gemini/antigravity/global_workflows/*.md`
-- Converted workflow skills live in `~/.dotfiles/agents/.agents/skills/<workflow-name>/SKILL.md`
+- Codex sees them via `stow agents` at `~/.agents/skills/<skill-name>`
+- Claude Code only reads `~/.claude/skills`; `~/.dotfiles/bin/agents-sync --global` keeps one symlink per skill there, pointing at `~/.agents/skills/<skill-name>`
+- Project skills live in `<repo>/.agents/skills/<name>`; `agents-sync --project <repo>` adds committed relative symlinks under `<repo>/.claude/skills`
+- Global rules are stowed too: `claude/.claude/CLAUDE.md` and `codex/.codex/AGENTS.md`
+- Antigravity (`~/.gemini`) is retired; nothing should link there any more
 
-When creating or migrating skills:
+When auditing skills:
 
-1. Create the real skill folder under `~/.dotfiles/agents/.agents/skills/<name>/`
-2. Use `SKILL.md` with `name: <name>` matching the folder name
-3. Use hyphen-case names; convert underscores to hyphens (`doc_init.md` -> `doc-init`)
-4. Run `stow -R agents` so Codex sees it in `~/.agents/skills`
-5. If Antigravity must see it as a skill, add/keep the relative shim under `gemini/.gemini/antigravity/skills/<name>` and run `stow -R gemini`
-6. Do not put new canonical skill content under `gemini/.gemini/antigravity/skills`; that path is compatibility-only
+1. Every folder in `~/.dotfiles/agents/.agents/skills` must have `SKILL.md` with `name:` equal to the folder name
+2. `~/.agents/skills` must contain only symlinks into the repo (a real folder there is an installer leftover: move it into the repo and `stow -R agents`)
+3. `~/.claude/skills` must contain only symlinks into `~/.agents/skills` plus Claude Code's own `synced/` and `.trash/` (a real folder there is a stale copy: diff it against the repo, keep the newer, then re-run `agents-sync --global`)
+4. `~/.codex/skills` should contain only `.system` (anything else: move it into the repo)
+5. Run `~/.dotfiles/bin/agents-sync --global` and expect no output on a healthy machine
 
 ## Step 1 — Discover Stow Packages
 

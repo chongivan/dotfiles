@@ -1,0 +1,4 @@
+interface:
+  display_name: "PostHog"
+  short_description: "Analytics and dashboards through the PostHog CLI"
+  default_prompt: "Use $posthog to inspect analytics for the current project."

@@ -1,0 +1,7 @@
+interface:
+  display_name: "CH Image To SVG"
+  short_description: "Vectorize character images into SVG"
+  brand_color: "#111111"
+  default_prompt: "Use $ch-image-to-svg to convert this character PNG into a usable SVG with a preview comparison."
+policy:
+  allow_implicit_invocation: true

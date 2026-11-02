@@ -1,0 +1,4 @@
+interface:
+  display_name: "CH Separate Image For Animation"
+  short_description: "Split character art into animation layers."
+  default_prompt: "Separate this character image into animation-ready full-canvas layers without moving the parts."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AWS Account Audit"
+  short_description: "Read-only AWS billing and resource audit"
+  default_prompt: "Use $aws-account-audit to review my AWS costs and running resources."

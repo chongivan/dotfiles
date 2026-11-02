@@ -1,0 +1,4 @@
+interface:
+  display_name: "TikTok Captions"
+  short_description: "Prepare TikTok copy and upload settings."
+  default_prompt: "Use $distribution-tiktok-captions to prepare a paste-ready caption and exact upload settings for this video."

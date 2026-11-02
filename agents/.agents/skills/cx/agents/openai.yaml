@@ -1,0 +1,4 @@
+interface:
+  display_name: "cx"
+  short_description: "Open Codex Desktop workspaces from zsh"
+  default_prompt: "Use $cx to open a folder or Codex project with the cx zsh helper."

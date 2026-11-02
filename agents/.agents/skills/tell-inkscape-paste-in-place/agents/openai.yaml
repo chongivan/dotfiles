@@ -1,0 +1,4 @@
+interface:
+  display_name: "Inkscape Paste in Place"
+  short_description: "Recall Inkscape paste-in-place shortcut"
+  default_prompt: "Use $tell-inkscape-paste-in-place to remind me how to paste an Inkscape object into another document at the same position."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Chat Cleanup"
+  short_description: "Safely audit and delete stale Codex chats"
+  default_prompt: "Use $codex-chat-cleanup to audit stale Codex chats and show what could be safely removed."

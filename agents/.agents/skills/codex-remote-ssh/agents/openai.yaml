@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Remote SSH"
+  short_description: "Set up Codex Desktop on SSH hosts"
+  default_prompt: "Use $codex-remote-ssh to connect Codex Desktop to my SSH host."
