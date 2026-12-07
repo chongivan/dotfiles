@@ -13,7 +13,7 @@
   sg.py sync                         check every skill, the links and what is not on GitHub; changes nothing, lists options
   sg.py save [skill ...]             an option of sync: look for secrets, commit those skills (or all), push
 """
-import argparse, json, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -306,11 +306,97 @@ def links_ok(name, d):
     return all(p.exists() and p.resolve() == d.resolve() for p in (HOME / '.agents' / 'skills' / name, HOME / '.claude' / 'skills' / name))
 
 
+ARCHIVE = Path('.skill-archive')
+
+
+def cmd_archived(a):
+    entries = sorted(p.parent.name for p in (repo() / ARCHIVE).glob('*/SKILL.md.archived'))
+    print('\n'.join(entries) or 'No archived skills.')
+
+
+def move_skill(name, restoring):
+    if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name) or name == SKILL.name:
+        die('Choose the exact name of a shared skill other than skill-god.')
+    active = SKILLS / name
+    dormant = repo() / ARCHIVE / name
+    source, dest = (dormant, active) if restoring else (active, dormant)
+    old, new = ('SKILL.md.archived', 'SKILL.md') if restoring else ('SKILL.md', 'SKILL.md.archived')
+    if source.is_symlink() or not (source / old).is_file():
+        die(f'Missing {source / old}.')
+    if os.path.lexists(dest) or os.path.lexists(source / new):
+        die(f'A destination already exists for {name}.')
+    links = []
+    for base in (HOME / '.claude/skills', HOME / '.codex/skills', HOME / '.agents/skills'):
+        link = base / name
+        if link.parent.resolve() == SKILLS or not os.path.lexists(link):
+            continue
+        if not link.is_symlink() or link.resolve() != active:
+            die(f'Conflicting installation at {link}.')
+        links.append((link, os.readlink(link)))
+    members = library()
+    record = source / '.skill-god-library.json'
+    if not restoring and os.path.lexists(record):
+        die(f'Reserved archive metadata already exists at {record}.')
+    entry = next((e for e in members if e['name'] == name and folder(e) == active), None)
+    saved = json.loads(record.read_text()) if restoring and record.exists() else None
+    if saved and any(e['name'] == name for e in members):
+        die(f'The library already contains {name}.')
+    dest.parent.mkdir(exist_ok=True)
+    source.rename(dest)
+    try:
+        (dest / old).rename(dest / new)
+        if restoring:
+            do_link()
+            if not links_ok(name, active):
+                die(f'Could not link {name} for both agents.')
+            if saved:
+                updated = members.copy()
+                updated.insert(saved['index'], saved['entry'])
+                save_library(updated)
+                (dest / record.name).unlink()
+        else:
+            for link, _ in links:
+                link.unlink()
+            if entry:
+                (dest / record.name).write_text(json.dumps({'index': members.index(entry), 'entry': entry}) + '\n')
+                save_library([e for e in members if e != entry])
+    except BaseException:
+        if (dest / new).exists():
+            (dest / new).rename(dest / old)
+        if entry and not restoring:
+            (dest / record.name).unlink(missing_ok=True)
+        dest.rename(source)
+        if restoring:
+            for base in (HOME / '.claude/skills', HOME / '.agents/skills'):
+                link = base / name
+                if link.is_symlink() and link.resolve() == active:
+                    link.unlink()
+        for link, target in links:
+            if not os.path.lexists(link):
+                link.symlink_to(target)
+        raise
+    print(('Restored ' if restoring else 'Archived ') + name)
+
+
+def cmd_archive(a):
+    move_skill(a.skill, False)
+
+
+def cmd_restore(a):
+    move_skill(a.skill, True)
+
+
+def changed_skill(path, rel):
+    path = Path(path)
+    base = ARCHIVE if path.parts[0] == str(ARCHIVE) else rel
+    return path.relative_to(base).parts[0]
+
+
 def changed_files():
     """Changed or new files under the skills folder, as paths from the repository root; deleted ones apart."""
     root = repo()
     rel = SKILLS.relative_to(root)
-    r = run('git', 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--', rel, cwd=root)
+    r = run('git', 'status', '--porcelain=v1', '--no-renames', '-z', '--untracked-files=all', '--', rel, ARCHIVE, cwd=root)
     live, gone, parts, i = [], [], r.stdout.split('\0'), 0
     while i < len(parts):
         p = parts[i]; i += 1
@@ -350,7 +436,7 @@ def doctor():
 
 def unsaved():
     root, rel, live, gone = changed_files()
-    names = sorted({Path(p).relative_to(rel).parts[0] for p in live + gone})
+    names = sorted({changed_skill(p, rel) for p in live + gone})
     return root, rel, live, gone, names
 
 
@@ -433,14 +519,14 @@ def cmd_save(a):
     for w in want:
         if w not in names: die(f'{w} has nothing to save. Changed skills: ' + (', '.join(names) or 'none') + '.')
     if want:
-        keep = lambda p: Path(p).relative_to(rel).parts[0] in want
+        keep = lambda p: changed_skill(p, rel) in want
         live, gone, names = [p for p in live if keep(p)], [p for p in gone if keep(p)], want
     hits = [] if a.not_secrets else scan(root, live)
     if hits:
         print('\n'.join(hits)); die('save stopped: these look like secrets or are too big. Nothing was saved.')
     remote = run('git', 'remote', 'get-url', 'origin', cwd=root).stdout.strip()
     if names:
-        paths = [rel / n for n in names] if want else [rel]
+        paths = sorted({(ARCHIVE if Path(p).parts[0] == str(ARCHIVE) else rel) / changed_skill(p, rel) for p in live + gone})
         msg = a.message or ('chore(skills): save ' + (', '.join(names) if len(names) <= 4 else f'{len(names)} skills'))
         r = run('git', 'add', '-A', '--', *paths, cwd=root)
         if r.returncode: die('git add failed:\n' + r.stderr)
@@ -472,6 +558,9 @@ def main():
     p = sub.add_parser('new'); p.add_argument('name'); p.add_argument('--what', required=True); p.add_argument('--hidden', action='store_true'); p.add_argument('--project')
     p = sub.add_parser('selfcheck'); p.add_argument('skill', nargs='?'); p.add_argument('--check', action='store_true')
     p = sub.add_parser('link'); p.add_argument('--project')
+    sub.add_parser('archived')
+    for action in ('archive', 'restore'):
+        sub.add_parser(action).add_argument('skill')
     sub.add_parser('sync')
     p = sub.add_parser('save'); p.add_argument('skills', nargs='*'); p.add_argument('--not-secrets', action='store_true'); p.add_argument('-m', '--message')
     a = ap.parse_args()

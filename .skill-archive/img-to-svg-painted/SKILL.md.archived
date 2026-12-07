@@ -1,0 +1,107 @@
+---
+name: img-to-svg-painted
+description: 'Turn a painted, smoky or glowing image into real SVG that still looks painted. Paints an original source on black with the image model, traces it into layered SVG with potrace, adds SVG filter smoke, cloud and glow, and audits every draft beside its source. Use when the user invokes /img-to-svg-painted or asks to convert, vectorize or trace a painting, illustration, logo painting or Pinterest-style reference into SVG, wants an SVG that looks raster or painterly, or wants smoke, mist, flame, aura or watercolour wash in SVG. Not for flat cartoon characters with outlines, which ch-image-to-svg covers.'
+---
+
+# Image to painted SVG
+
+> Convert a painted look into real SVG by tracing our own painting and finishing it with SVG filters, checking every draft against its source.
+
+## When to use
+
+- The user wants an SVG of something painted, soft, smoky, glowing or watercolour, not flat shapes.
+- The user gives reference images and wants "this, as SVG".
+- The user wants smoke, mist, flame or aura around an SVG shape.
+- Hand-drawn SVG attempts keep coming out as smooth mascots or clip art.
+
+Do not use it for flat cut-out characters with thick outlines (use `ch-image-to-svg`) or for cleaning a finished SVG (use `svg-optimize`).
+
+## What you need
+
+- `potrace` on PATH, Pillow for Python, and Inkscape for rendering audits. Check with `which potrace inkscape` and `python3 -c "import PIL"`. Tell the user what is missing and stop; do not install without asking.
+- An image model for the source painting: ImageGen in Codex, or delegate to Codex from Claude Code.
+- Scripts in this skill folder: `scripts/trace.py`, `scripts/audit.py`. Filter recipes: `references/smoke-filters.md`.
+
+## Instructions
+
+### Step 1 — Look at the references at full size
+
+Open each reference image itself, not a thumbnail or pin page: for Pinterest, the `i.pinimg.com/736x/...` source. Write down what is actually there: the outline, where the light comes from, which colours sit where, how smoke attaches. Thumbnails mislead; a thick ring of smoke round a head reads as thin bands when small.
+
+If you need measurements, save the reference to a scratch folder outside the repo and sample its pixels. Ask before downloading unless the user already told you to.
+
+### Step 2 — Paint our own source, on black
+
+Never trace a third-party image into the deliverable: it is someone else's artwork. Have the image model paint an original version that takes style, lighting and proportions from the references.
+
+Brief the image model with:
+
+- the subject alone, centred, filling about 70 percent of a square frame
+- a flat pure black background, hex 000000, right up to the subject, with no stars, sparkles, text or frame
+- the measured description from Step 1, including colours as hex values
+- one variation per image, each changing one named thing
+- an instruction to regenerate once if the background is not black, the subject is cropped, or the result is flat cartoon art
+
+If the user already has their own painting, use it and skip the generation.
+
+Simple geometric subjects, such as a crescent, can skip Steps 2 and 3: measure the shape from a source image, draw it as paths, and go to Step 4.
+
+### Step 3 — Trace the painting into layered SVG
+
+```bash
+python3 <skill-folder>/scripts/trace.py source.png out.svg --colours 32 --speck 3 --soft 0.6
+```
+
+It splits the painting into colour layers from dark to light, outlines each with potrace, stacks them, lays violet areas back on top, and adds a slight blur and a halo. Options that matter:
+
+| Option | Effect | Reach for it when |
+|---|---|---|
+| `--colours` | Number of layers, default 18 | Banding shows: raise to 32. File too big: lower it |
+| `--size` | Working size, default 640 | Fine detail is lost: raise it |
+| `--speck` | Smallest patch kept | Output is speckled: raise it. Eye glints vanish: lower it |
+| `--soft` | Blur that melts layers | Steps show: raise slightly. Detail smears: lower |
+| `--tint 0` | Drop the violet overlays | The painting has no violet or magenta |
+| `--floor` | What counts as background | A dark rim appears: raise it |
+| `--smoke 1` | Cloud-broken outline behind | Only if the painting has a hard edge; check for a dark rim |
+| `--flip 1` | Mirror the result | The subject should face the other way |
+
+For full-colour images that are not on black, or flat multi-colour art, VTracer is the better tracer; this script is tuned for luminous subjects on black.
+
+### Step 4 — Add SVG smoke only where it helps
+
+Read `references/smoke-filters.md`. Build smoke from plain shapes pushed through a cloud filter: blur, multiply by fractal noise, warp. Layer two or three scales, and keep one crisp element so the subject still reads. Use high contrast on the noise when the shape itself should break into cloud; low contrast only softens it.
+
+If the painting is already smoky, the trace carries it and extra filter smoke usually makes it worse.
+
+### Step 5 — Audit every draft beside its source
+
+```bash
+python3 <skill-folder>/scripts/audit.py out.svg strip.png --source source.png --trace-size 640
+```
+
+Open `strip.png` and look at it. The source is on the left, the SVG on the right, with 96, 48 and 32px renders underneath. List the differences in plain words, fix them, render again. Typical findings:
+
+- hue lost, such as violet turning blue
+- detail lost in eyes or highlights
+- banding where the painting is smooth
+- a dark outline that the painting does not have
+- the subject unreadable at 32px
+
+Work one variation at a time: draw, audit, redraw, and only then start the next. Say how many passes each one took and what is still off. Never call a draft perfect without having looked at its strip.
+
+### Step 6 — Deliver
+
+- Save the SVGs and keep their source paintings beside them.
+- Show source and SVG side by side on a review page so the user can judge the conversion.
+- Report file sizes. Traced paintings run 250 to 350 KB at 32 layers: fine for video or web heroes, heavy for app icons. For icons, export PNG at the needed sizes or use a simpler variation.
+- Say plainly that filters render per pixel: the file scales, but some tools drop filters on import and browsers can differ.
+
+## Rules
+
+1. Work from real pixels. Measure or trace; do not draw organic painted subjects by eye.
+2. Paint our own source first. Third-party images are references, never the thing traced.
+3. Source paintings go on pure black so the subject cuts out cleanly.
+4. One variation at a time, each audited beside its source before the next.
+5. Keep every earlier version; write new output to new files, never over old ones.
+6. Report honestly: passes taken, what still differs, file size, and where it will not render.
+7. Do not install tools, download references or publish anything without the user having asked.

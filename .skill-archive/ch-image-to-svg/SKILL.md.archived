@@ -1,6 +1,6 @@
 ---
 name: ch-image-to-svg
-description: Convert raster character images into usable SVG assets. Use when the user invokes /ch-image-to-svg or asks to vectorize, trace, convert, rebuild, or make an SVG from a PNG/JPG character image, especially simple flat cartoon/cutout puppet characters with thick outlines and limited colors.
+description: 'Convert raster character art into editable SVG paths or audit and repair an existing character SVG against its source raster. Use for /ch-image-to-svg, character tracing, and flat cartoon or cutout puppet conversions.'
 ---
 
 # CH Image To SVG
@@ -157,21 +157,12 @@ Also create an Inkscape plain SVG copy:
 
 ### 7. Visual QA
 
-Create a side-by-side comparison image:
+Apply this audit to each pose, including revisions to existing SVGs. Finish one pose before accepting the next.
 
-- left: original PNG
-- right: SVG render
-
-Check:
-
-- silhouette match
-- important facial expression preserved
-- colors acceptable
-- no accidental color speckles
-- no missing holes in eyes/teeth/props
-- no unwanted background trace
-
-If a layer captures unwanted pixels, adjust that mask and re-run from the mask step.
+1. Render the actual SVG on the same canvas and background as its source. Show the source on the left and the render on the right. Inspect the whole pose at its intended display size and at source size. Check silhouette, expression, colors, holes, and background. Enlarge corresponding regions to inspect outlines, flat fills, seams, and small design marks.
+2. Inspect every visible hand and each shoe against its own source crop. Include adjoining clothing and props in the crop so overlaps and gaps are visible. Use the [contour, hand, and shoe repair guide](references/visual-repairs.md) when checking these details.
+3. Repair each visible mismatch, render the edited SVG again, and inspect the same crops side by side. Then scan the entire pose again, including previously corrected regions. Repeat whenever either inspection reveals a defect, even if the initial complaint is already fixed.
+4. Accept the pose when the fresh render preserves the source shapes and details at both scales and the enlarged crops show no remaining visible tracing defects. Preserve intentional source asymmetry and texture where required by the brief. If the source or renderer prevents verification, identify the unresolved region and mark the asset unverified.
 
 ### 8. Optimize Carefully
 
@@ -182,6 +173,8 @@ If optimization succeeds, save as:
 ```text
 character.min.svg
 ```
+
+Render any plain or optimized copy intended for delivery and verify it against the accepted render.
 
 If SVGO hangs, stop only the stuck optimization process and keep the verified SVG.
 
@@ -209,8 +202,4 @@ Always report:
 - file sizes
 - honest quality verdict: exact, usable trace, or needs hand cleanup
 
-Use wording like:
-
-```text
-This is a usable traced SVG, not a pixel-perfect editable rebuild. It preserves the silhouette and expression, but antialiasing and soft shading are flattened.
-```
+For an audited pose, name the corrected regions, the scales inspected, and any visible difference that remains. Base the verdict on the final delivered render.

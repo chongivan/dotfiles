@@ -44,7 +44,7 @@ Use these constraints as the image-generation style contract:
 - Mood: satirical, awkward, deadpan, dry-humored, sarcastic, deliberately crude and amateurish.
 - Composition: flat floating cutout on a plain solid background; no floor plane or drop shadow.
 
-Do not put SVG path counts, rigging, GPU-friendliness, or layer promises in the image prompt. Those belong to `/ch-separate-image-for-animation` or `/ch-image-to-svg`.
+Do not put SVG path counts, rigging, GPU-friendliness, or layer promises in the image prompt. Handle those details when preparing animation layers or tracing the finished image.
 
 ## Non-Negotiable Character Bible
 

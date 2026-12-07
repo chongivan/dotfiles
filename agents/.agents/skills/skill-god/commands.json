@@ -1,13 +1,16 @@
 {
   "about": "The only list of skill-god commands. 'sg.py selfcheck' writes it into SKILL.md. Change commands here, never in SKILL.md.",
   "commands": [
-    {"name": "help", "short": "h", "args": "", "what": "Show this list of commands.", "gist": "", "how": "table"},
-    {"name": "ls", "short": "l", "args": "", "what": "List every skill in the library, numbered, with its commands.", "gist": "list the skills", "how": "script:ls"},
-    {"name": "create/new", "short": "n", "args": "<what the skill is for>", "what": "Make a new skill that has commands, in the same shape as music-studio, and put it in the library.", "gist": "make a skill", "how": "read:references/shape.md"},
-    {"name": "edit/change", "short": "e/c", "args": "<skill> <change>", "what": "Change a skill: add, rename or remove a command, or change what one does.", "gist": "change a skill", "how": "read:references/shape.md"},
-    {"name": "add", "short": "a", "args": "<skill>", "what": "Put an existing skill in the library.", "gist": "put one in the list", "how": "script:add"},
-    {"name": "remove", "short": "r", "args": "<number or skill>", "what": "Take a skill out of the library. The skill itself stays.", "gist": "take one out", "how": "script:remove"},
-    {"name": "sync", "short": "s", "args": "", "what": "Check every skill, whether it is linked for Claude Code and Codex, and whether it is on GitHub. Changes nothing; then gives options for what to do.", "gist": "check, then options", "how": "script:sync"},
-    {"name": "selfcheck", "short": "sc", "args": "[skill]", "what": "For agents changing a skill: rewrite its command table in SKILL.md and check nothing is out of step.", "gist": "", "how": "script:selfcheck"}
+    {"name": "help", "short": "h", "args": "", "what": "Show this table. Typing `$skill-god` alone does the same.", "gist": "", "how": "table"},
+    {"name": "ls", "short": "l", "args": "", "what": "List the skills in your library, with their numbers and command shortcuts.", "gist": "list the skills", "how": "script:ls"},
+    {"name": "create/new", "short": "n", "args": "<what the skill is for>", "what": "Create a skill from your description and register it.", "gist": "make a skill", "how": "read:references/shape.md"},
+    {"name": "edit/change", "short": "e/c", "args": "<skill> <change>", "what": "Change an existing skill or one of its commands.", "gist": "change a skill", "how": "read:references/shape.md"},
+    {"name": "add", "short": "a", "args": "<skill>", "what": "Register an existing skill so it appears in `ls`.", "gist": "put one in the list", "how": "script:add"},
+    {"name": "remove", "short": "r", "args": "<number or skill>", "what": "Remove the library entry. The files stay on disk.", "gist": "take one out", "how": "script:remove"},
+    {"name": "archive", "short": "ar", "args": "<skill>", "what": "Move a shared skill out of the agents’ skill folders. Keep its files for restore. Use sync to save the move to GitHub.", "gist": "archive a skill", "how": "script:archive"},
+    {"name": "archived", "short": "al", "args": "", "what": "List the skills you can restore.", "gist": "list archived skills", "how": "script:archived"},
+    {"name": "restore", "short": "rs", "args": "<skill>", "what": "Make an archived skill available to Codex and Claude again. Use sync to save the move to GitHub.", "gist": "restore a skill", "how": "script:restore"},
+    {"name": "sync", "short": "s", "args": "", "what": "Check links and local Git changes across all shared skills, including unregistered ones. Choose named skills, all changes, or do nothing. If you choose to save, `save` commits the selected skill folders and pushes the branch, including earlier unpushed commits.", "gist": "check and show save options", "how": "script:sync"},
+    {"name": "selfcheck", "short": "sc", "args": "[skill]", "what": "Regenerate the help table and check the skill files. Defaults to skill-god.", "gist": "", "how": "script:selfcheck"}
   ]
 }
