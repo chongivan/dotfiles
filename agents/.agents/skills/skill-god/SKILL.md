@@ -25,7 +25,7 @@ The script is `~/.agents/skills/skill-god/scripts/sg.py` (called `sg.py` below; 
 | `archive <skill>` | `ar` | Move a shared skill out of the agents’ skill folders. Keep its files for restore. Use sync to save the move to GitHub. |
 | `archived` | `al` | List the skills you can restore. |
 | `restore <skill>` | `rs` | Make an archived skill available to Codex and Claude again. Use sync to save the move to GitHub. |
-| `sync` | `s` | Check links and local Git changes across all shared skills, including unregistered ones. Choose named skills, all changes, or do nothing. If you choose to save, `save` commits the selected skill folders and pushes the branch, including earlier unpushed commits. |
+| `sync` | `s` | List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Saving pushes the branch, including earlier unpushed commits. |
 | `selfcheck [skill]` | `sc` | Regenerate the help table and check the skill files. Defaults to skill-god. |
 <!-- commands:end -->
 
@@ -51,7 +51,7 @@ Read `references/shape.md` first. It has the shape every skill with commands fol
 ## sync
 
 1. Run `sg.py sync`. It only checks; it changes nothing.
-2. Tell the person what it found in a few plain lines, then give them the options it printed to pick from (Claude Code: `AskUserQuestion`; Codex: a short numbered list). Always include "Do nothing".
+2. Start the reply with the Markdown status table printed by `sg.py sync`, copied exactly. Keep all seven rows in order, all names, and every empty or unknown cell. Include any reported problems, then copy the script’s closing result sentence and numbered choices exactly. Keep “Do nothing.” as the last choice on every run, including clean runs.
 3. Do only the option they pick: `sg.py link` links skills; `sg.py save` commits the skills folder and pushes it to GitHub; `sg.py save <skill> ...` commits the named skill folders and pushes the branch. Earlier unpushed commits on that branch are also published.
 
 Never link, commit or push before the person has picked, and never commit or push skills any other way. If something looks like a secret, show the lines it named and stop; `--not-secrets` skips that check and is only for when the person has looked and said so.

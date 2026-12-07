@@ -444,11 +444,75 @@ def unlinked():
     return sorted(p.parent.name for p in SKILLS.glob('*/SKILL.md') if not links_ok(p.parent.name, p.parent))
 
 
+def github_inventory(root, rel):
+    branch = run('git', 'branch', '--show-current', cwd=root).stdout.strip()
+    remote = run('git', 'config', '--get', f'branch.{branch}.remote', cwd=root).stdout.strip()
+    ref = run('git', 'config', '--get', f'branch.{branch}.merge', cwd=root).stdout.strip()
+    if not ref or remote in ('', '.'):
+        raise ValueError('GitHub status unknown. This branch has no remote upstream.')
+    fetch = run('git', 'fetch', '--no-tags', remote, ref, cwd=root)
+    if fetch.returncode:
+        raise ValueError('Could not fetch the upstream branch. ' + fetch.stderr.strip())
+    revision = run('git', 'rev-parse', 'FETCH_HEAD', cwd=root).stdout.strip()
+    groups = []
+    for base, manifest in ((rel, 'SKILL.md'), (ARCHIVE, 'SKILL.md.archived')):
+        tree = run('git', 'ls-tree', '-r', '-z', '--name-only', revision, '--', base, cwd=root)
+        diff = run('git', 'diff', '--no-renames', '--name-only', '-z', revision, '--', base, cwd=root)
+        extra = run('git', 'ls-files', '--others', '--exclude-standard', '-z', '--', base, cwd=root)
+        for result in (tree, diff, extra):
+            if result.returncode:
+                raise ValueError('GitHub comparison failed. ' + result.stderr.strip())
+        paths = [Path(p).relative_to(base) for p in tree.stdout.split('\0') if p]
+        published = {p.parts[0] for p in paths if len(p.parts) == 2 and p.name == manifest}
+        local = {p.parent.name for p in (root / base).glob('*/' + manifest) if p.is_file()}
+        changed = {Path(p).relative_to(base).parts[0] for out in (diff, extra) for p in out.stdout.split('\0') if p}
+        listed = []
+        for name in sorted(published):
+            note = ''
+            if name not in local:
+                note = ' (absent locally)'
+            elif name in changed:
+                note = ' (differs locally)'
+            listed.append(name + note)
+        groups.extend([listed, sorted(local - published)])
+    pending = run('git', 'diff', '--name-only', '--no-renames', '-z', revision + '...HEAD',
+                  '--', rel, ARCHIVE, cwd=root)
+    if pending.returncode:
+        raise ValueError('Could not compare local commits. ' + pending.stderr.strip())
+    return groups, sorted({changed_skill(p, rel) for p in pending.stdout.split('\0') if p})
+
+
+def sync_table(groups):
+    labels = (
+        'Active skills on GitHub', 'Active skills only on this Mac',
+        'Archived skills on GitHub', 'Archived skills only on this Mac',
+        'Skills with uncommitted changes', 'Skills with committed changes waiting to push',
+        'Active skills missing a Codex or Claude link',
+    )
+    print('| Status | Count | Names |')
+    print('|---|---:|---|')
+    for label, names in zip(labels, groups):
+        if names is None:
+            print(f'| {label} | ? | Unknown |')
+        else:
+            cell = ', '.join(f"`{name}`" for name in names) or '—'
+            print(f'| {label} | {len(names)} | {cell} |')
+
+
 def cmd_sync(a):
     """Checks only. Prints what it found and the options; changes nothing."""
     lines, failed = doctor()
-    print('\n'.join(lines))
     loose, (root, rel, live, gone, names) = unlinked(), unsaved()
+    problem = None
+    try:
+        inventory, pending = github_inventory(root, rel)
+    except ValueError as error:
+        inventory, pending, problem = [None] * 4, None, str(error)
+    sync_table([*inventory, names, pending, loose])
+    print()
+    if problem:
+        print(problem)
+    print('\n'.join(lines))
     rules = root / 'codex/.codex/AGENTS.md'
     installed = HOME / '.codex' / 'AGENTS.md'
     heading = '## Messages received during ongoing work'
@@ -464,7 +528,6 @@ def cmd_sync(a):
     ahead = run('git', 'rev-list', '--count', '@{u}..HEAD', cwd=root).stdout.strip() or '0'
     print()
     print(f'Not linked for Claude Code and Codex: {", ".join(loose)}' if loose else 'Linked: every skill.')
-    print(f'Not on GitHub yet: {len(names)} skill(s): {", ".join(names)}' if names else 'On GitHub: every skill.')
     if ahead != '0': print(f'Committed on this Mac but not pushed: {ahead} commit(s).')
     for h in hits: print('Looks like a secret or too big: ' + h)
     opts = []
@@ -472,12 +535,23 @@ def cmd_sync(a):
     if loose: opts.append(f'Link the {len(loose)} unlinked skill(s): sg.py link')
     if hits: opts.append('Look at the lines named above before anything is saved.')
     elif names and not failed:
-        opts.append(f'Save all {len(names)} changed skill(s) to GitHub: sg.py save')
-        if len(names) > 1: opts.append('Save only some of them: sg.py save <skill> [skill ...]')
+        if len(names) == 1:
+            opts.append(f'Commit and push `{names[0]}` to GitHub.')
+        else:
+            opts.extend([f'Commit and push all {len(names)} changed skills to GitHub.',
+                         'Commit and push selected skills. Reply with their names.'])
     elif ahead != '0' and not failed: opts.append('Push the waiting commit(s): sg.py save')
     print()
-    if not opts: print('Nothing to do: every skill is checked, linked and on GitHub.'); return
-    print('Options (nothing has been changed):')
+    if problem: opts.append('Retry sync to verify GitHub status.')
+    if failed or hits or loose or problem:
+        result = 'Some checks need attention. See the details above.'
+    elif len(names) == 1 and ahead == '0':
+        result = f'All checks passed. Only `{names[0]}` has uncommitted changes.'
+    elif names or ahead != '0':
+        result = 'All checks passed. Changes are waiting to be saved to GitHub.'
+    else:
+        result = 'All checks passed. Nothing to commit or push.'
+    print(result + '\n')
     for i, o in enumerate(opts + ['Do nothing.'], 1): print(f'{i}. {o}')
 
 
