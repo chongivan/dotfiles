@@ -46,7 +46,7 @@ This skill uses:
 
 ## Script
 
-**Location:** `~/.gemini/antigravity/skills/domain-search/scripts/domain-check.sh`
+**Location:** `~/.agents/skills/domain-search/scripts/domain-check.sh`
 
 ```bash
 # Single name, default TLDs (.com, .app, .dev, .io, .co)
@@ -120,19 +120,19 @@ If the user wants more, classify them correctly:
 Run the `domain-check.sh` script:
 
 ```bash
-~/.gemini/antigravity/skills/domain-search/scripts/domain-check.sh <NAMES> -t <TLDS>
+~/.agents/skills/domain-search/scripts/domain-check.sh <NAMES> -t <TLDS>
 ```
 
 **Examples:**
 ```bash
 # Single name, default TLDs
-~/.gemini/antigravity/skills/domain-search/scripts/domain-check.sh ivanchong
+~/.agents/skills/domain-search/scripts/domain-check.sh ivanchong
 
 # Multiple names
-~/.gemini/antigravity/skills/domain-search/scripts/domain-check.sh lecto calmo readr
+~/.agents/skills/domain-search/scripts/domain-check.sh lecto calmo readr
 
 # Custom TLDs
-~/.gemini/antigravity/skills/domain-search/scripts/domain-check.sh ivanchong -t com,io,app,dev,co,me,xyz,ai
+~/.agents/skills/domain-search/scripts/domain-check.sh ivanchong -t com,io,app,dev,co,me,xyz,ai
 ```
 
 ---

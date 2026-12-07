@@ -2,7 +2,7 @@
 name: wa
 description: Send requested content to WhatsApp GroupForIvan when Ivan says /wa, send to /wa, or send to groupforivan; reconnect automatically.
 ---
-Default recipient: GroupForIvan, `<WHATSAPP_CHAT_ID>` (verified). Explicit alternative recipients override this default.
+Default recipient: GroupForIvan. Its chat ID is under WhatsApp in `~/.agents/PRIVATE.md`. Explicit alternative recipients override this default.
 
 Use `mcp__whatsapp__*` tools. Discover only needed tool schemas; skip status/history/group lookup unless needed.
 

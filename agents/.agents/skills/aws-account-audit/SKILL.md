@@ -59,7 +59,7 @@ If Cost Explorer fails with access errors, explain that billing access is separa
 Use the bundled script for the first pass:
 
 ```bash
-python3 ~/.codex/skills/aws-account-audit/scripts/aws_account_audit.py --profile <profile> --output /tmp/aws-account-audit.json
+python3 ~/.agents/skills/aws-account-audit/scripts/aws_account_audit.py --profile <profile> --output /tmp/aws-account-audit.json
 ```
 
 Then inspect the JSON report and summarize:

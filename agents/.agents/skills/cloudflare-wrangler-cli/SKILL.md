@@ -27,7 +27,7 @@ description: Expert guidance for managing Cloudflare Workers, Pages, D1, KV, R2,
 
 `wrangler whoami` reports one credential, not all available access. Check project `AGENTS.md` for existing tokens before requesting login, creating/rotating tokens, or clearing OAuth.
 
-**<Site> DNS:** existing account token, DNS Write for `<site>` only. Secret: `~/dev/<token file>`. Zone: `<ZONE_ID>`. Use it with Cloudflare's DNS API; Wrangler OAuth stays separate. Verified 2026-09-25.
+**Per-site DNS tokens:** some sites have an existing scoped token (DNS Write for that one zone). Which sites, the token file paths and the zone IDs are under Cloudflare in `~/.agents/PRIVATE.md`. Use it with Cloudflare's DNS API; Wrangler OAuth stays separate. Verified 2026-09-25.
 
 Load the secret privately; never print, commit, or embed it in command arguments. Validate with a scoped DNS read before authorized changes. Distinguish missing/invalid credentials from sandbox/network failures.
 

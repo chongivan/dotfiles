@@ -12,7 +12,7 @@ Use this skill to turn rough niche directions into ranked YouTube topic opportun
 Run the bundled script:
 
 ```bash
-python ~/.codex/skills/youtube-niche-scout/scripts/youtube_niche_scout.py \
+python ~/.agents/skills/youtube-niche-scout/scripts/youtube_niche_scout.py \
   --seed "why does my brain" \
   --seed "why do people" \
   --alphabet \
@@ -93,19 +93,14 @@ The bundled script auto-loads `YOUTUBE_API_KEY` from that file if the variable i
 
 Project/key metadata for recovery without exposing the secret:
 
-```text
-Google Cloud project: <PROJECT_ID>
-Project number: <PROJECT_NUMBER>
-API key resource: projects/<PROJECT_NUMBER>/locations/global/keys/<KEY_ID>
-Restriction: youtube.googleapis.com
-```
+The Google Cloud project ID and API key resource name are under YouTube in `~/.agents/PRIVATE.md`.
 
-If the env file is missing the key but `gcloud` is authenticated, restore it without printing the key:
+If the env file is missing the key but `gcloud` is authenticated, set `PROJECT_ID` and `KEY_RESOURCE` from `~/.agents/PRIVATE.md`, then restore it without printing the key:
 
 ```bash
 KEY="$(gcloud services api-keys get-key-string \
-  projects/<PROJECT_NUMBER>/locations/global/keys/<KEY_ID> \
-  --project=<PROJECT_ID> \
+  "$KEY_RESOURCE" \
+  --project="$PROJECT_ID" \
   --format='value(keyString)' \
   --quiet)"
 printf '\nYOUTUBE_API_KEY=%s\n' "$KEY" >> ~/.gemini/antigravity/.env

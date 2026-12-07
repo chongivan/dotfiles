@@ -47,6 +47,8 @@ If the call fails with 401, skip to the **Troubleshooting** section.
 ```
 
 ### Critical IDs
+The real values for each `<NAME>` below are under Notion in `~/.agents/PRIVATE.md`.
+
 | Resource | ID | Use With |
 |----------|----|----------|
 | AI Brain (root page) | `<AI_BRAIN_PAGE_ID>` | `retrieve-a-page` |

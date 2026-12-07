@@ -85,7 +85,7 @@ source $ZSH/oh-my-zsh.sh
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
-export PICO_SDK_PATH="~/dev/pi/pico-sdk"
+export PICO_SDK_PATH="$HOME/dev/pi/pico-sdk"
 
 # You may need to manually set your language environment
 # export LANG=en_US.UTF-8
@@ -111,22 +111,21 @@ export PICO_SDK_PATH="~/dev/pi/pico-sdk"
 alias ls='lsd'
 alias lt='ls --tree'
 
-alias gcstart='gcloud compute instances start <gpu-vm>'
-alias gcstop='gcloud compute instances stop <gpu-vm>'
-alias gcssh='gcloud compute ssh <gpu-vm> --zone <zone>'
+# machine-specific aliases and secrets live here, never in the repo
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 
 # The next line updates PATH for the Google Cloud SDK.
-if [ -f '~/dev/google-cloud-sdk/path.zsh.inc' ]; then . '~/dev/google-cloud-sdk/path.zsh.inc'; fi
+if [ -f "$HOME/dev/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/dev/google-cloud-sdk/path.zsh.inc"; fi
 
 # The next line enables shell command completion for gcloud.
-if [ -f '~/dev/google-cloud-sdk/completion.zsh.inc' ]; then . '~/dev/google-cloud-sdk/completion.zsh.inc'; fi
+if [ -f "$HOME/dev/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/dev/google-cloud-sdk/completion.zsh.inc"; fi
 
 # Created by `pipx` on 2024-10-26 12:02:15
-export PATH="$PATH:~/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 
 
 # VS Code Shell Integration
@@ -138,7 +137,7 @@ fi
 
 
 # Flutter 2025-09-18
-# export PATH="$PATH:~/dev/flutter/bin"
+# export PATH="$PATH:$HOME/dev/flutter/bin"
 
 # Homebrew 2025-09-22
 export PATH="/opt/homebrew/bin:$PATH"

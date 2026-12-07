@@ -14,8 +14,7 @@ Converted from Antigravity global workflow `gws.md`. Follow these instructions w
 
 The `gws` CLI (`@googleworkspace/cli`) is already installed and authenticated:
 
-- **Account:** `<main Google account>`
-- **Project:** `<PROJECT_ID>` (Google Workspace CLI)
+- **Account and project:** under Google Workspace in `~/.agents/PRIVATE.md`
 - **Scopes:** Drive, Sheets, Docs, Gmail, Calendar
 - **Credentials:** `~/.config/gws/credentials.enc` (encrypted, AES-256-GCM, macOS Keyring)
 - **Client config:** `~/.config/gws/client_secret.json`

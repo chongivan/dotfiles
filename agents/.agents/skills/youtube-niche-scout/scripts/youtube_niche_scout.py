@@ -67,7 +67,7 @@ VERDICT_PRIORITY = {
     "AUTHORITY WALL": 0,
 }
 
-DEFAULT_ENV_FILE = "~/.gemini/antigravity/.env"
+DEFAULT_ENV_FILE = os.path.expanduser("~/.gemini/antigravity/.env")
 
 
 @dataclass

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d">
+  <title id="t">How the dotfiles fit together</title>
+  <desc id="d">Stow links ~/.dotfiles into ~/.agents/skills, which Codex reads directly. agents-sync links it into ~/.claude/skills, which Claude Code reads. skill-god sync backs the repo up to GitHub.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
+    </marker>
+    <style>
+      .card{fill:#fff;stroke:#111;stroke-width:4}
+      .shadow{fill:#111}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700}
+      .sans{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",sans-serif}
+      .title{font-size:26px;fill:#111}
+      .big{font-size:28px;font-weight:800}
+      .sub{font-size:17px;fill:#555;font-weight:600}
+      .wire{fill:none;stroke:#111;stroke-width:5;stroke-linecap:round;marker-end:url(#a)}
+      .chip{fill:#fff;stroke:#111;stroke-width:3}
+      .chipt{font-size:16px;fill:#111}
+    </style>
+  </defs>
+
+  <!-- board -->
+  <rect x="2" y="2" width="1196" height="516" rx="28" fill="#FFD84D" stroke="#111" stroke-width="4"/>
+
+  <!-- wires -->
+  <path class="wire" d="M334 115 H 450"/>
+  <path class="wire" d="M754 115 H 870"/>
+  <path class="wire" d="M754 355 H 870"/>
+  <path class="wire" d="M180 194 V 280"/>
+  <path class="wire" d="M600 194 V 280"/>
+
+  <!-- wire labels -->
+  <g class="mono chipt">
+    <rect class="chip" x="356" y="99" width="72" height="32" rx="16"/><text x="392" y="120" text-anchor="middle">stow</text>
+    <rect class="chip" x="774" y="99" width="76" height="32" rx="16"/><text x="812" y="120" text-anchor="middle">reads</text>
+    <rect class="chip" x="774" y="339" width="76" height="32" rx="16"/><text x="812" y="360" text-anchor="middle">reads</text>
+    <rect class="chip" x="105" y="221" width="150" height="32" rx="16"/><text x="180" y="242" text-anchor="middle">skill-god sync</text>
+    <rect class="chip" x="536" y="221" width="128" height="32" rx="16"/><text x="600" y="242" text-anchor="middle">agents-sync</text>
+  </g>
+
+  <!-- row 1: ~/.dotfiles -->
+  <rect class="shadow" x="48" y="58" width="280" height="130" rx="20"/>
+  <rect class="card" x="40" y="50" width="280" height="130" rx="20"/>
+  <path d="M40 84 V70 a20 20 0 0 1 20 -20 H300 a20 20 0 0 1 20 20 V84 z" fill="#FF7A00" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="64" cy="67" r="5" fill="#111"/><circle cx="82" cy="67" r="5" fill="#111"/><circle cx="100" cy="67" r="5" fill="#111"/>
+  <text class="mono title" x="180" y="128" text-anchor="middle">~/.dotfiles</text>
+  <text class="sans sub" x="180" y="156" text-anchor="middle">this repo, the briefcase</text>
+
+  <!-- row 1: ~/.agents/skills -->
+  <rect class="shadow" x="468" y="58" width="280" height="130" rx="20"/>
+  <rect class="card" x="460" y="50" width="280" height="130" rx="20"/>
+  <text class="mono title" x="600" y="110" text-anchor="middle">~/.agents/skills</text>
+  <text class="sans sub" x="600" y="140" text-anchor="middle">every skill lives here, once</text>
+
+  <!-- row 1: Codex -->
+  <rect class="shadow" x="888" y="58" width="280" height="130" rx="20"/>
+  <rect x="880" y="50" width="280" height="130" rx="20" fill="#111" stroke="#111" stroke-width="4"/>
+  <text class="sans big" x="1020" y="110" text-anchor="middle" fill="#fff">Codex</text>
+  <text class="sans" x="1020" y="140" text-anchor="middle" font-size="17" font-weight="600" fill="#bbb">reads the folder as is</text>
+
+  <!-- row 2: GitHub -->
+  <rect class="shadow" x="48" y="298" width="280" height="130" rx="20"/>
+  <rect class="card" x="40" y="290" width="280" height="130" rx="20"/>
+  <text class="sans big" x="180" y="350" text-anchor="middle" fill="#111">GitHub</text>
+  <text class="sans sub" x="180" y="380" text-anchor="middle">the backup. the Mac wins</text>
+
+  <!-- row 2: ~/.claude/skills -->
+  <rect class="shadow" x="468" y="298" width="280" height="130" rx="20"/>
+  <rect class="card" x="460" y="290" width="280" height="130" rx="20" stroke-dasharray="14 8"/>
+  <text class="mono title" x="600" y="350" text-anchor="middle">~/.claude/skills</text>
+  <text class="sans sub" x="600" y="380" text-anchor="middle">links, not copies</text>
+
+  <!-- row 2: Claude Code -->
+  <rect class="shadow" x="888" y="298" width="280" height="130" rx="20"/>
+  <rect x="880" y="290" width="280" height="130" rx="20" fill="#D97757" stroke="#111" stroke-width="4"/>
+  <text class="sans big" x="1020" y="350" text-anchor="middle" fill="#111">Claude Code</text>
+  <text class="sans" x="1020" y="380" text-anchor="middle" font-size="17" font-weight="700" fill="#3a1a10">re-links every session</text>
+
+  <!-- tagline -->
+  <text class="sans" x="645" y="481" text-anchor="end" font-size="24" font-weight="800" fill="#111">one folder.  two agents.</text>
+  <rect x="655" y="455" width="166" height="36" rx="8" fill="#FF7A00" stroke="#111" stroke-width="3"/>
+  <text class="sans" x="664" y="481" font-size="24" font-weight="800" fill="#111">zero copies.</text>
+</svg>

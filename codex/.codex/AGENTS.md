@@ -4,9 +4,11 @@
 
 When Ivan says "iab" (case-insensitive), he means the in-app browser. Treat it as an explicit request for that browser and use the in-app Browser tools.
 
+In T3 Code, open a local file in iab through the `iab-open` skill: run `python3 ~/.agents/skills/iab-open/scripts/iab_url.py <absolute path>` and open the URL it prints with `preview_open`. It reuses a running local server or starts one. Never open a file link or `file://` URL in T3's iab: images outside the page's folder break and the link expires after an hour. After changing a page that is already open, reload the tab (the skill's step 3) and check the change is on the page before saying it is updated; reopening the same URL shows the cached copy.
+
 ## Websites, search and analytics accounts
 
-Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which account (<main account> = main, <historical account> = historical only) owns what for each site, and where each project's keys live. Update it when that changes.
+Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which Google account (main or historical) owns what for each site, and where each project's keys live. Update it when that changes.
 
 ## Chrome Browser Control
 
@@ -31,6 +33,8 @@ If the user explicitly names `$chrome`, `@chrome`, `Chrome`, or the Chrome plugi
 - In status/final reports, state the exact Chrome method used for visual verification.
 
 ## Opening static HTML in the in-app browser
+
+This section covers the Codex app. In T3 Code, use the `iab-open` skill instead.
 
 For a request to show a local HTML gallery, use the supported `mcp__codex_app__open_in_codex` file target first. Discover the tool if it is deferred, then pass the absolute filesystem path without `file://`:
 
@@ -71,6 +75,7 @@ Never give the user a `127.0.0.1`, `localhost`, or other local-server URL for a 
 - Link static HTML and other local files directly using their absolute filesystem paths.
 - Use a local-server URL only when the artifact genuinely requires HTTP serving, such as server-side behavior, browser security constraints, module loading, API calls, or live development tooling.
 - Do not start or rely on a local server merely to present a static file.
+- Exception: T3 Code's in-app browser. Its file links only reach the page's own folder and expire after an hour, so open local files there through the `iab-open` skill's `127.0.0.1` URL.
 
 ## Show Visual References
 

@@ -1,63 +1,75 @@
-<p align="center"><img src=".github/banner.png" alt="A smug cartoon Mac in sunglasses hugging a tiny GitHub octocat while robots read AGENTS.md" width="640"></p>
+<p align="center"><img src=".github/banner.png" alt="The cat in a hazmat suit walks away from a burning laptop, carrying a briefcase labelled .zshrc" width="720"></p>
 
-# Ivan's dotfiles
+<h1 align="center">dotfiles</h1>
 
-My Mac's shell and Git settings, plus about 85 AI agent skills shared by Codex and Claude Code. Everything is linked into place with [GNU Stow](https://www.gnu.org/software/stow/).
+<p align="center"><i>If the laptop catches fire, this is the briefcase.</i></p>
 
-**The Mac is the source of truth.** This repo is the backup and the way to set up a new machine.
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-Apple_Silicon-111?style=flat-square&logo=apple&logoColor=white" alt="macOS on Apple Silicon">
+  <img src="https://img.shields.io/badge/skills-76-FFD84D?style=flat-square" alt="76 skills">
+  <img src="https://img.shields.io/badge/agents-Codex_%2B_Claude_Code-111?style=flat-square" alt="Codex and Claude Code">
+  <img src="https://img.shields.io/badge/secrets_committed-0-2ea44f?style=flat-square" alt="0 secrets committed">
+  <img src="https://img.shields.io/badge/works_on-my_machine-ff7a00?style=flat-square" alt="works on my machine">
+</p>
 
-> **Agents:** read [AGENTS.md](AGENTS.md). It has the exact rules, paths and commands.
+My Mac's shell, Git and runtime settings, and the 76 skills that Codex and Claude Code share. [GNU Stow](https://www.gnu.org/software/stow/) links it all into place.
 
-## What's inside
+The Mac wins every argument. When the repo and the laptop disagree, the repo gets updated.
 
-| Folder | Becomes | What it is |
+> 🤖 Agent? Skip this page and read [AGENTS.md](AGENTS.md). It has every path, rule and command.
+
+## What's in the briefcase
+
+| Folder | Lands at | What it is |
 |---|---|---|
 | `zsh` | `~/.zshrc`, `~/.zprofile` | Shell settings and aliases |
-| `p10k` | `~/.p10k.zsh`, `~/.config/zsh/themes/` | Prompt theme (Powerlevel10k) and Catppuccin colors |
-| `git` | `~/.gitconfig` | Git name, aliases, LFS |
-| `mise` | `~/.config/mise/config.toml` | Language versions (Node, Python, Java…) |
-| `agents` | `~/.agents/skills/`, `~/.agents/SITES.md` | The shared skills, plus which account owns each website |
-| `claude` | `~/.claude/CLAUDE.md` | Global rules for Claude Code |
-| `codex` | `~/.codex/AGENTS.md` | Global rules for Codex |
+| `p10k` | `~/.p10k.zsh`, `~/.config/zsh/themes/` | Powerlevel10k prompt in Catppuccin colours |
+| `git` | `~/.gitconfig` | Name, aliases, LFS |
+| `mise` | `~/.config/mise/config.toml` | Node, Python, Java, PHP, Elixir versions |
+| `agents` | `~/.agents/skills/` | The skills |
+| `claude` | `~/.claude/CLAUDE.md` | Claude Code's global rules |
+| `codex` | `~/.codex/AGENTS.md` | Codex's global rules |
 
-`bin/` holds two helper scripts. `.skill-archive/` holds retired skills that no agent can see.
+`bin/` has two scripts. `.skill-archive/` is where retired skills go to sleep.
 
-## Set up a new Mac
+## New Mac, who dis
 
-You need macOS on Apple Silicon, [Homebrew](https://brew.sh), and GitHub SSH access (`ssh -T git@github.com` should greet you).
+<img src=".github/setup.png" align="right" width="170" alt="The cat in a hard hat holding a chain that links a house to a folder">
+
+You need an Apple Silicon Mac, [Homebrew](https://brew.sh) and a GitHub SSH key. Run `ssh -T git@github.com` and it should say hi.
 
 ```bash
-# 1. Get the repo and the tools it needs
+# grab the repo and the tools it needs
 git clone git@github.com:chongivan/dotfiles.git ~/.dotfiles
 brew bundle --file ~/.dotfiles/Brewfile
 
-# 2. Make these folders first, so Stow links what's inside them
-#    instead of turning the whole folder into a link into this repo
+# make these folders BEFORE stowing, or Stow links the whole folder
+# into the repo and Claude and Codex start writing their junk in here
 mkdir -p ~/.agents/skills ~/.claude/skills ~/.codex ~/.config/mise
 
-# 3. Preview. If it lists conflicts, move those files aside (mv ~/.zshrc ~/.zshrc.old) and preview again
+# dry run. if it complains about a file, move it aside and try again
 cd ~/.dotfiles
 stow -n -v zsh p10k git mise agents claude codex
 
-# 4. Link everything
+# for real
 stow zsh p10k git mise agents claude codex
 
-# 5. Shell extras (Oh My Zsh keeps the linked .zshrc)
+# oh my zsh (it keeps the linked .zshrc), the prompt and two plugins
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 ZC=~/.oh-my-zsh/custom
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git $ZC/themes/powerlevel10k
 git clone https://github.com/zsh-users/zsh-autosuggestions $ZC/plugins/zsh-autosuggestions
 git clone https://github.com/zsh-users/zsh-syntax-highlighting $ZC/plugins/zsh-syntax-highlighting
 
-# 6. Language versions
+# languages
 mise install
 
-# 7. Make the skills visible to Claude Code, and turn on the pre-commit check
+# show the skills to Claude Code, and block commits that break a skill
 ~/.dotfiles/bin/agents-sync --global
 ~/.dotfiles/bin/skills-selfcheck --install-hook
 ```
 
-**Then, in Claude Code's settings** (`~/.claude/settings.json`), add this so new skills appear in every session. Merge it into the existing file:
+Last step. Merge this into `~/.claude/settings.json` so Claude Code picks up new skills every time a session starts.
 
 ```json
 {
@@ -71,72 +83,115 @@ mise install
 }
 ```
 
-**Optional, my own shell plugins.** `.zshrc` loads them only if they exist:
+<details>
+<summary>My own shell plugins (optional)</summary>
+
+`.zshrc` loads these if they're there and shrugs if they're not.
 
 ```bash
 mkdir -p ~/dev/iv/open_source && cd ~/dev/iv/open_source
-git clone git@github.com:chongivan/zsh-play.git   # `play` command
-git clone git@github.com:chongivan/zsh-cc.git     # `cc` command for Claude Code
-# zsh-codex is not on GitHub yet
+git clone git@github.com:chongivan/zsh-play.git   # play: spin up a scratch folder
+git clone git@github.com:chongivan/zsh-cc.git     # cc: Claude Code workspaces
 ```
+
+`zsh-codex` only exists on my laptop for now. Yes, I know.
+
+</details>
+
+## How it fits together
+
+<p align="center"><img src=".github/how-it-fits.svg" width="860" alt="Stow links ~/.dotfiles into ~/.agents/skills. Codex reads it directly, agents-sync links it into ~/.claude/skills for Claude Code, and skill-god sync backs the repo up to GitHub."></p>
+
+Each skill lives in exactly one folder, `agents/.agents/skills/<name>/`. Codex reads that folder as is. Claude Code only looks in `~/.claude/skills`, so `agents-sync` fills that with links and reruns at the start of every Claude Code session. Write a skill in Codex and Claude Code has it next session.
 
 ## Skills
 
-Every skill lives in one place, `agents/.agents/skills/<name>/`. Codex reads it directly. Claude Code sees it through links that `bin/agents-sync` keeps up to date.
+<img src=".github/skills.png" align="right" width="170" alt="The cat in a gold crown sitting on a pile of happy robots, one holding SKILL.md">
 
-Manage skills with **`/skill-god`** (or `$skill-god` in Codex):
+`/skill-god` runs the place. In Codex it's `$skill-god`.
 
-| Command | What it does |
+| Type | To |
 |---|---|
-| `/skill-god h` | Show all commands |
-| `/skill-god create <what it's for>` | Make a new skill |
-| `/skill-god edit <skill> <change>` | Change one |
-| `/skill-god archive <skill>` | Hide a skill from every agent but keep it in `.skill-archive/` |
-| `/skill-god restore <skill>` | Bring an archived skill back |
-| `/skill-god sync` | Show what's on GitHub and what isn't, then commit and push what you choose |
+| `/skill-god h` | see every command |
+| `/skill-god create <what it's for>` | make a skill |
+| `/skill-god edit <skill> <change>` | change one |
+| `/skill-god archive <skill>` | put one to sleep |
+| `/skill-god restore <skill>` | wake it up |
+| `/skill-god sync` | see what's on GitHub and what isn't, then push what you pick |
 
-Archiving and restoring only change this Mac. Run `/skill-god sync` to save them to GitHub.
+### The archive
 
-### Skills that need extra tools
+<img src=".github/archive.png" align="right" width="150" alt="The cat and two robots asleep in a cardboard box labelled archive">
 
-The repo restores each skill's instructions, not the apps, command-line tools, accounts and models some skills use. Install these before using the skill. Details are in each skill's `SKILL.md`.
+Archived skills live in `.skill-archive/` with `SKILL.md` renamed to `SKILL.md.archived`, so no agent finds them. Nothing is deleted, and `restore` brings one back exactly as it was. Archiving only changes this laptop. It reaches GitHub on the next `sync`.
 
-| Skills | Need | Install |
+Currently asleep: the Antigravity skills, `favicon` and a few SVG experiments.
+
+<br clear="right">
+
+<details>
+<summary><b>Skills that need more than a SKILL.md</b></summary>
+<br>
+
+Cloning gets you the instructions. It doesn't get you Photoshop. These skills need something installed or signed in first, and the details are in each `SKILL.md`.
+
+| Skills | Need | Get it |
 |---|---|---|
-| `yt-dlp`, `watch-video`, `tiktok-transcript` | yt-dlp, ffmpeg. Whisper is optional | `pipx install yt-dlp` · `brew install ffmpeg` |
+| `yt-dlp`, `watch-video`, `tiktok-transcript` | yt-dlp, ffmpeg, Whisper if you want transcripts | `pipx install yt-dlp` · `brew install ffmpeg` |
 | `youtube-transcript` | `youtube-transcript-api` in its own venv | see the skill |
-| `music-studio` | FluidSynth, ffmpeg, sfizz, instrument libraries | `brew install fluid-synth ffmpeg`, sfizz: see `references/rendering.md` |
-| `pic2svg`, `raster-to-svg-animation` | Pic2SVG app binary and model (3.7 GB), ImageMagick | `brew install imagemagick`. Pic2SVG install source isn't recorded yet |
-| `svg-optimize` | Node (via mise) | runs `npx svgo` |
+| `music-studio` | FluidSynth, ffmpeg, sfizz, instrument libraries | `brew install fluid-synth ffmpeg`, sfizz is in `references/rendering.md` |
+| `pic2svg`, `raster-to-svg-animation` | Pic2SVG binary and its 3.7 GB model, ImageMagick | `brew install imagemagick`. Where Pic2SVG came from is a mystery I still need to write down |
+| `svg-optimize` | Node | `npx svgo` |
 | `svg-inkscape-white-img`, `tell-inkscape-paste-in-place` | Inkscape | `brew install --cask inkscape` |
-| `tell-photoshop-layer-export` | Adobe Photoshop | Creative Cloud |
-| `gws` | Google Workspace CLI and sign-in | `npm i -g @googleworkspace/cli` |
-| `posthog` | PostHog CLI and login | `npm i -g @posthog/cli` |
+| `tell-photoshop-layer-export` | Photoshop | Creative Cloud |
+| `gws` | Google Workspace CLI, signed in | `npm i -g @googleworkspace/cli` |
+| `posthog` | PostHog CLI, logged in | `npm i -g @posthog/cli` |
 | `resend-cli`, `resend`, `react-email` | Resend CLI or SDK, API key | `npm i -g resend-cli` |
-| `stripe-docs`, `stripe-best-practices` | Stripe CLI and `stripe login` | `npm i -g @stripe/cli` |
+| `stripe-docs`, `stripe-best-practices` | Stripe CLI, `stripe login` | `npm i -g @stripe/cli` |
 | `aws-account-audit` | AWS CLI v2, SSO profile | `brew install awscli` |
-| `google-gcloud-cli`, `youtube-niche-scout` | Google Cloud SDK and sign-in | [cloud.google.com/sdk](https://cloud.google.com/sdk/docs/install) |
-| `github-cli` | gh and `gh auth login` | in the Brewfile |
-| `cloudflare-wrangler-cli` | Wrangler and Cloudflare login | runs `npx wrangler` |
-| `codex-bridge`, `codex-chat-cleanup`, `worker-batches`, `nuke`, `cx`, `spawn` | Codex desktop app. `codex-bridge` also needs its MCP server | `npm i -g @minhspark/codex-mcp-bridge` |
-| `stitch*`, `gstitch-*` | Google Stitch MCP server | `npx @_davideast/stitch-mcp init` |
+| `google-gcloud-cli`, `youtube-niche-scout` | Google Cloud SDK, signed in | [install guide](https://cloud.google.com/sdk/docs/install) |
+| `github-cli` | gh, `gh auth login` | in the Brewfile |
+| `cloudflare-wrangler-cli` | Wrangler, Cloudflare login | `npx wrangler` |
+| `codex-bridge`, `codex-chat-cleanup`, `worker-batches`, `nuke`, `cx`, `spawn` | the Codex app, plus the bridge's MCP server for `codex-bridge` | `npm i -g @minhspark/codex-mcp-bridge` |
+| `stitch` | Google Stitch MCP server | `npx @_davideast/stitch-mcp init` |
 | `notion-mcp`, `sound-effects-openverse-api` | Notion MCP server and token | `npx @notionhq/notion-mcp-server` |
 | `wa` | WhatsApp MCP server | set up in Codex |
 | `skill-god`, `dotfiles-stow-check`, `ag-skill-workflow-create` | Stow | in the Brewfile |
 
-All other skills need nothing extra.
+Everything else works straight out of the box.
+
+</details>
 
 ## Day to day
 
 ```bash
-# Start tracking another settings file
-cd ~/.dotfiles && mkdir -p <package> && mv ~/.somefile <package>/ && stow <package>
+# track another settings file (swap zsh for any package name)
+cd ~/.dotfiles && mv ~/.somefile zsh/ && stow -R zsh
 
-# Stop linking a package
-stow -D <package>
+# stop linking a package
+stow -D zsh
 
-# Check links and scan for secrets
-/dotfiles-stow-check    # in Claude Code or Codex
+# check the links and scan for leaked secrets
+/dotfiles-stow-check        # inside Claude Code or Codex
 ```
 
-Replace `<package>` with a folder name such as `zsh`. Never commit keys or passwords. Point to where they're stored instead. `.gitignore` blocks `.env`, `*.local`, keys and shell history as a safety net.
+No keys or passwords in here, ever. Files point to where a secret lives and stop there. Personal IDs (chat IDs, cloud project numbers, which account owns which site) live in `~/.agents/PRIVATE.md` and `SITES.md`, which never leave the Mac. `.gitignore` also blocks `.env`, `*.local`, key files and shell history, in case I forget.
+
+## Credits
+
+Some skills are other people's work, vendored with their licences:
+
+| Skills | From | Licence |
+|---|---|---|
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0 |
+| `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT |
+| `stripe-docs`, `stripe-best-practices`, `upgrade-stripe` | [stripe/ai](https://github.com/stripe/ai) | MIT |
+| `resend`, `resend-cli`, `react-email`, `email-best-practices` | [resend/resend-skills](https://github.com/resend/resend-skills) | MIT |
+| `ant-frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | Apache 2.0 |
+
+Everything else is mine, under the [MIT licence](LICENSE). The skills above keep their own licences.
+
+<br>
+
+<p align="center"><img src=".github/footer.png" width="200" alt="The cat at a desk at 3am with a mug, lit by a laptop"></p>
+<p align="center"><sub>made at 3am · backed up so I can sleep</sub></p>

@@ -3,6 +3,8 @@ name: youtube-illustration-video
 description: Create or revise illustration-heavy YouTube explainer videos. Use when planning, designing, storyboarding, recoloring, or building YouTube scenes with cartoon characters, warm editorial palettes, SVG assets, Remotion animation, micro-animations, kinetic typography, animatics, or reference-video style analysis; includes <APP>-specific ADHD reading video guidance.
 ---
 
+> `<APP>` and `<APP_URL>` stand for the app these videos promote. The real name and URL are under App in `~/.agents/PRIVATE.md`.
+
 # YouTube Illustration Video
 
 Use this skill to make illustration-heavy YouTube explainer videos through an ordered production pipeline. The goal is soft cartoon scenes with micro-animation, not generic motion graphics or UI-card videos.

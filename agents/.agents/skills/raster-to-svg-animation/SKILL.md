@@ -5,7 +5,7 @@ description: 'Animate a raster subject using researched motion, then convert the
 
 # Raster to SVG animation
 
-Keep the **original raster still** available throughout. It anchors identity, proportions, palette, shading, and linework. Every frame at every stage must stay **on model**: same proportions, part sizes, shapes, counts, line weight and colors as the original, whatever the subject (a person, an animal, a car). The [on-model check](references/on-model-check.md) measures this part by part and runs at the gates below. Report color with numbers and words, never by eye alone; the user may be partly color-blind. The **approved raster animation** anchors pose geometry, frame order, and timing. Record which file serves each purpose.
+Keep the **original raster still** available throughout. It anchors identity, proportions, palette, shading, and linework. Every frame at every stage must stay **on model**: same proportions, part sizes, shapes, counts, line weight and colors as the original, whatever the subject (a person, an animal, a car). The [on-model check](references/on-model-check.md) measures this part by part and runs at the gates below. Report color with numbers and words, never by eye alone; the user may be partly color-blind. Every animation must also be **readable at its display size** (often 40 px), **exaggerated** enough to read there, and **delightful**, with one payoff moment. [Readable motion](references/readable-motion.md) defines the idea pitch, the exaggeration rules and the 40 px test that runs at the gates below. The **approved raster animation** anchors pose geometry, frame order, and timing. Record which file serves each purpose.
 
 **File-size display.** Use decimal KB or MB for all file sizes and size savings shown to the user, including gallery cards, download labels, review reports, and chat replies. Use KB below 1 MB and MB from 1 MB upward (1 KB = 1,000 bytes, 1 MB = 1,000,000 bytes). Round for display to two decimal places. Keep raw byte counts internal for measurements and budget checks.
 
@@ -65,13 +65,17 @@ Use `$raster-to-svg-animation color-cleanup <target>`, for example `color-cleanu
 - Before drawing frames, search the web for the specific subject performing the requested action. For a fictional subject, use the closest real action or physical analogue. Look for observable mechanics such as which part leads, where weight is supported, when contacts break, and what follows through. Search separately for animation guidance on easing, spacing, anticipation, and holds. Link the sources and briefly identify the choices they informed.
 - Show the original and any visual references used.
 
+### Pick the idea
+
+Before the motion plan, pitch 2–3 candidate actions as described in [readable motion](references/readable-motion.md#pick-the-idea): the one-line action, its 40 px silhouette change, what gets exaggerated, and the payoff moment. Recommend one. Put the candidates in the review above the plan. Ask the user to pick when the choice changes the work; otherwise proceed with the recommendation and say so. Reject ideas whose main action is detail-only at display size.
+
 ### Plan the performance before generating the peak
 
 Write a short motion plan in the HTML review above the six cards. Share the plan before the first ImageGen call. If the user asks to review the plan first, wait for their feedback. Otherwise proceed from the plan to the peak drawing.
 
 1. Describe the action in one sentence. Identify where the supplied still belongs in that action. It may already show contact or the payoff. Choose a starting pose and describe how the loop returns to it.
-2. Lay out the beats in playback order with approximate times or exposures. For each beat, say what the viewer sees. Identify the leading movement, any delayed response, the contacts that hold or break, and what stays planted. Include holds and recovery where they help the action read. Start with the fewest distinct drawings that can convey those beats. Give each drawing an ID and list it wherever it appears on the timeline. Two exposures can share one drawing while having different durations or leading into different actions.
-3. Choose the peak from those beats. Explain what changes most visibly from the still and why that silhouette or expression will read at the intended size. Specify the pose, gaze, prop position, and overlaps that matter, along with the features the drawing must preserve. Use this description in the peak prompt and check the result against it in Step 1A.
+2. Lay out the beats in playback order with approximate times or exposures. For each beat, say what the viewer sees. Identify the leading movement, any delayed response, the contacts that hold or break, and what stays planted. Include holds and recovery where they help the action read. Mark the anticipation, the payoff beat and the settle, and push amplitude, anticipation and timing contrast for the display size following [readable motion](references/readable-motion.md#exaggerate-for-small-sizes). Start with the fewest distinct drawings that can convey those beats. Give each drawing an ID and list it wherever it appears on the timeline. Two exposures can share one drawing while having different durations or leading into different actions.
+3. Choose the peak from those beats. Explain what changes most visibly from the still and why that silhouette or expression will read at the intended size. Place the key limb or prop clear of the body with negative space around it, and exaggerate the pose (deeper wind-up, bigger arc, squash or stretch with volume kept) rather than changing proportions. Specify the pose, gaze, prop position, and overlaps that matter, along with the features the drawing must preserve. Use this description in the peak prompt and check the result against it in Step 1A.
 
 ### Draw the planned peak
 
@@ -80,7 +84,7 @@ Write a short motion plan in the HTML review above the six cards. Share the plan
 
 ### 1A. Stop for peak-pose approval
 
-Show the original still beside the actual peak drawing at 512 px and at the intended display size. Inspect the silhouette, expression, overlaps, and contacts. Build the model sheet from the original and run the [on-model check](references/on-model-check.md) on the peak; it must pass before the color check below. Use the same background for both drawings. Check the base color, shadows, highlights and ink of each visible feature.
+Show the original still beside the actual peak drawing at 512 px and at the intended display size. Inspect the silhouette, expression, overlaps, and contacts. Run the [40 px test](references/readable-motion.md#the-40-px-test) on the peak beside the still at display size and record the three answers; a failed answer means redraw the peak before asking for approval. Build the model sheet from the original and run the [on-model check](references/on-model-check.md) on the peak; it must pass before the color check below. Use the same background for both drawings. Check the base color, shadows, highlights and ink of each visible feature.
 
 **Regional color check for every peak revision**
 
@@ -96,6 +100,7 @@ Once the peak passes, ask the user to approve that specific drawing and wait. If
 ### 1B. Build the raster loop from the approved peak
 
 - Use the approved peak drawing itself and generate the remaining essential poses with ImageGen. Play this first pass at the intended speed. Adjust holds first when a beat feels rushed or slow. If playback reveals a jump, sliding contact, unclear overlap or missing follow-through, identify the transition and draw the pose that explains it. Reuse a drawing across directions only when the silhouette, asymmetries, contacts and trailing movement still read correctly.
+- Before motion approval, run the [40 px test](references/readable-motion.md#the-40-px-test) on the loop at display size and real speed. Record the action, the visible change and the payoff. If any is unclear, push amplitude, anticipation, holds or effect size, or add the drawing that explains it, and test again. Check that the payoff and a settle or reaction are present.
 - Before motion approval, test each optional drawing by omitting it and redistributing its hold time to neighboring exposures. Compare both versions at the same total duration, first at the intended display size for the action, then at 512 px for spacing, contacts and overlaps. Check the loop seam and each supported action entry and exit. Keep the simpler version when it reads equally well. Restore a drawing when its removal weakens the motion.
 - Save the raster master and a playable preview. Store each distinct drawing once as a frame file or atlas entry. Record the ordered drawing IDs, exposure durations and any caller-selectable phases separately. Carry the approved sequence and timing through SVG delivery.
 

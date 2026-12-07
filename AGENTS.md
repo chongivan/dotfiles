@@ -4,7 +4,7 @@ Instructions for any coding agent (Codex, Claude Code, others) working inside th
 
 ## What this repo is
 
-GNU Stow packages for Ivan's Mac, plus the shared agent skill library. Remote: `git@github.com:chongivan/dotfiles.git` (private), branch `master`, cloned at `~/.dotfiles`.
+GNU Stow packages for Ivan's Mac, plus the shared agent skill library. Remote: `git@github.com:chongivan/dotfiles.git` (public), branch `master`, cloned at `~/.dotfiles`.
 
 **The live Mac is the source of truth.** When a live file and the repo differ, update the repo to match the Mac. Do not overwrite the Mac from the repo unless Ivan asks.
 
@@ -16,8 +16,9 @@ GNU Stow packages for Ivan's Mac, plus the shared agent skill library. Remote: `
 | `p10k/.p10k.zsh`, `p10k/.config/zsh/themes/` | `~/` | `.p10k.zsh` sources the Catppuccin theme file |
 | `git/.gitconfig` | `~/` | |
 | `mise/.config/mise/config.toml` | `~/.config/mise/` | |
-| `agents/.agents/skills/<name>/` | `~/.agents/skills/<name>` | Canonical skill source. 85 active skills |
-| `agents/.agents/SITES.md` | `~/.agents/SITES.md` | Which account owns each website. Locations of keys only, never values |
+| `agents/.agents/skills/<name>/` | `~/.agents/skills/<name>` | Canonical skill source. 76 active skills |
+| `agents/.agents/SITES.md` | `~/.agents/SITES.md` | Which account owns each website. **Gitignored, Mac only** |
+| `agents/.agents/PRIVATE.md` | `~/.agents/PRIVATE.md` | Personal IDs skills need (chat IDs, cloud projects, Notion IDs). **Gitignored, Mac only** |
 | `claude/.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Claude Code global rules |
 | `codex/.codex/AGENTS.md` | `~/.codex/AGENTS.md` | Codex global rules. Not this file |
 | `bin/agents-sync` | not stowed | Mirrors skills into `.claude/skills` as symlinks. Run by absolute path |
@@ -52,6 +53,8 @@ Stow packages: `zsh p10k git mise agents claude codex`. `~/.agents/skills`, `~/.
 - No AI-attribution trailers (`Co-Authored-By: Claude` etc.) in commit messages.
 - The pre-commit hook runs `bin/skills-selfcheck`. Fix failures; don't bypass with `--no-verify`.
 - Never commit secrets: no tokens, keys, passwords or `.local/` contents. Reference where a secret lives instead.
+- **This repo is public.** Personal IDs (phone numbers, chat IDs, emails, cloud project numbers, zone IDs, Notion IDs, server names) go in `~/.agents/PRIVATE.md`; the skill names the section. Paths use `~` or `$HOME`, never `/Users/<name>`.
+- Commits are authored as `801990+chongivan@users.noreply.github.com`.
 
 ## Checks
 

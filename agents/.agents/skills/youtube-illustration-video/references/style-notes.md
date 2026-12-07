@@ -1,5 +1,7 @@
 # <APP> YouTube Illustration Style Notes
 
+> `<APP>` and `<APP_URL>` stand for the app these videos promote. The real name and URL are under App in `~/.agents/PRIVATE.md`.
+
 ## What We Learned From The Reference Video
 
 Reference URL: https://www.youtube.com/watch?v=JaRB1wEUpIo

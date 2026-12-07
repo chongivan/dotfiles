@@ -4,6 +4,8 @@ description: >
   Generate YouTube Shorts titles, captions, descriptions, hashtags, and upload metadata for a video, using current web research and a clear split between scroll-stopping copy and metadata/conversion copy.
 ---
 
+> `<APP>` and `<APP_URL>` stand for the app these videos promote. The real name and URL are under App in `~/.agents/PRIVATE.md`.
+
 # distribution-youtube-shorts-captions
 
 Use this skill when the user points to a video they want to upload as a YouTube Short and wants the title/caption, description, hashtags, or upload copy.

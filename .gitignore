@@ -43,3 +43,7 @@ gemini/.gemini/antigravity/browserOnboardingStatus.txt
 # Python caches
 __pycache__/
 *.pyc
+
+# Personal IDs and account map: live on the Mac only
+agents/.agents/SITES.md
+agents/.agents/PRIVATE.md

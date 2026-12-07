@@ -55,7 +55,7 @@ Use `scripts/separate_for_animation.py` for deterministic local splitting when t
 Example:
 
 ```bash
-python ~/.codex/skills/ch-separate-image-for-animation/scripts/separate_for_animation.py \
+python ~/.agents/skills/ch-separate-image-for-animation/scripts/separate_for_animation.py \
   --source /path/to/source.png \
   --out-dir /path/to/output-dir \
   --part-name left_arm_toothbrush \

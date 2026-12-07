@@ -12,7 +12,7 @@ Restart the active project's local server without touching unrelated projects.
 Run the bundled helper from the current working directory:
 
 ```bash
-python3 ~/.codex/skills/server/scripts/server.py --cwd "$PWD"
+python3 ~/.agents/skills/server/scripts/server.py --cwd "$PWD"
 ```
 
 Use `--dry-run` first when you need to inspect what would be killed or when the project/server shape is unfamiliar.

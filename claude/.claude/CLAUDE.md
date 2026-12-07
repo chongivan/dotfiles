@@ -4,9 +4,11 @@
 
 When Ivan says "iab" (case-insensitive), he means the in-app browser: the browser built into the app he is using (in the Claude desktop app, the Browser pane and its built-in browser tools). Treat it as an explicit request for that browser, not Chrome or his default browser.
 
+In T3 Code, open a local file in iab through the `iab-open` skill: run `python3 ~/.agents/skills/iab-open/scripts/iab_url.py <absolute path>` and open the URL it prints with `preview_open`. It reuses a running local server or starts one. Never open a file link or `file://` URL in T3's iab: images outside the page's folder break and the link expires after an hour. After changing a page that is already open, reload the tab (the skill's step 3) and check the change is on the page before saying it is updated; reopening the same URL shows the cached copy.
+
 ## Websites, search and analytics accounts
 
-Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which account (<main account> = main, <historical account> = historical only) owns what for each site, and where each project's keys live. Update it when that changes.
+Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which Google account (main or historical) owns what for each site, and where each project's keys live. Update it when that changes.
 
 ## Git commits
 - Never add `Co-Authored-By: Claude` (or any AI-attribution) trailers to commit messages.

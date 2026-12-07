@@ -54,11 +54,11 @@ After the user chooses a sound and you add it to a project, always save the asse
 
 ## Notion Sounds Database
 
-Known destination for saved project sounds:
+Known destination for saved project sounds (real values for `<NAME>` placeholders are under Notion in `~/.agents/PRIVATE.md`):
 
 - Database: `Sounds`
-- URL: `https://app.notion.com/p/<SOUNDS_DB_ID>`
-- Data source: `collection://<SOUNDS_DATA_SOURCE_ID>`
+- URL: `<SOUNDS_DB_URL>`
+- Data source: `<SOUNDS_DATA_SOURCE>`
 - Location: `AI Brain` -> `YouTube` -> `Sounds`
 
 Before any external SFX search, search this Notion data source for reusable existing sounds. Prefer the Notion connector/database query tools when available. Search across likely terms in `Name`, `Use Case`, `Scene`, `Project`, `Notes`, `Source Type`, and `Source`; try both literal SFX words and synonyms, for example `coin`, `coins falling`, `money`, `slam`, `impact`, or `whoosh`.
@@ -77,10 +77,10 @@ Use this order for the Sounds database:
 
 1. Use Notion workspace search for the database or sound terms.
    - Search query examples: `Sounds Freesound sound effects`, `coin`, `mic drop`, `506504`, `scene065`.
-   - If a Notion tool supports scoped search, pass `data_source_url: "collection://<SOUNDS_DATA_SOURCE_ID>"`.
+   - If a Notion tool supports scoped search, pass `data_source_url: "<SOUNDS_DATA_SOURCE>"`.
 2. Fetch the `Sounds` database URL or ID to inspect schema and confirm the data source:
-   - Database URL: `https://app.notion.com/p/<SOUNDS_DB_ID>`
-   - Data source: `collection://<SOUNDS_DATA_SOURCE_ID>`
+   - Database URL: `<SOUNDS_DB_URL>`
+   - Data source: `<SOUNDS_DATA_SOURCE>`
 3. Search within Notion results for candidate pages and fetch specific result pages when needed.
 4. Only try SQL/data-source row query if it has already succeeded in this session.
 5. If SQL/data-source row query fails with `Tool notion-query-data-sources not found`, immediately fall back to search/fetch. Report the precise issue as: `Sounds database reachable via search/fetch; SQL row-query wrapper unavailable in this session.`
@@ -111,7 +111,7 @@ If no suitable Notion sound exists, say that briefly and continue to Openverse/P
 
 ## Notion Save Gate
 
-Saving a sound to Notion is a separate approval gate from choosing, downloading, saving locally, trimming, converting, or wiring the sound into a project. When saving is approved, use the configured `Sounds` database at `https://app.notion.com/p/<SOUNDS_DB_ID>` / `collection://<SOUNDS_DATA_SOURCE_ID>`.
+Saving a sound to Notion is a separate approval gate from choosing, downloading, saving locally, trimming, converting, or wiring the sound into a project. When saving is approved, use the configured `Sounds` database at `<SOUNDS_DB_URL>` / `<SOUNDS_DATA_SOURCE>`.
 
 Do not create or update any Notion sound database entry automatically after the user chooses a sound. A sound choice is not permission to save it to Notion.
 
@@ -252,7 +252,7 @@ site:pixabay.com/sound-effects/ "impact hit" "Free for use"
 
 ## Workflow
 
-1. Search the configured Notion `Sounds` database first: `collection://<SOUNDS_DATA_SOURCE_ID>`. Look for reusable hits by SFX term, synonym, project, scene, use case, notes, and source metadata. In Codex Desktop, prefer Notion search/fetch first unless SQL row-query has already been proven working in this session; if SQL fails with `Tool notion-query-data-sources not found`, fall back to search/fetch immediately.
+1. Search the configured Notion `Sounds` database first: `<SOUNDS_DATA_SOURCE>`. Look for reusable hits by SFX term, synonym, project, scene, use case, notes, and source metadata. In Codex Desktop, prefer Notion search/fetch first unless SQL row-query has already been proven working in this session; if SQL fails with `Tool notion-query-data-sources not found`, fall back to search/fetch immediately.
 2. If Notion has suitable hits, include them at the top of the shortlist as existing-library options with status, source/license, duration, source verification, local path, and Remotion path when present.
 3. If Notion has no suitable hit, or if more options are needed, search Openverse with strict filters, usually `license=cc0` and `length=short,shortest`. Use `category=sound_effect` only when broad music/noise results are overwhelming.
 4. If the user asks for Pixabay, YouTube-friendly options, free commercial no-attribution sounds, or broader legal SFX, also search Pixabay sound-effect pages with web/browser search.
@@ -272,9 +272,9 @@ Use `scripts/search_openverse_sfx.py` for repeatable searches.
 Examples:
 
 ```bash
-python3 ~/.codex/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "knife swoosh"
-python3 ~/.codex/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "punch hit impact" --license cc0,by --limit 10
-python3 ~/.codex/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "coin pickup" --exclude-source jamendo --json
+python3 ~/.agents/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "knife swoosh"
+python3 ~/.agents/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "punch hit impact" --license cc0,by --limit 10
+python3 ~/.agents/skills/sound-effects-openverse-api/scripts/search_openverse_sfx.py "coin pickup" --exclude-source jamendo --json
 ```
 
 The script returns a compact table by default and JSON when `--json` is used. It does not download audio files.
