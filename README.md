@@ -6,13 +6,13 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-Apple_Silicon-111?style=flat-square&logo=apple&logoColor=white" alt="macOS on Apple Silicon">
-  <img src="https://img.shields.io/badge/skills-76-FFD84D?style=flat-square" alt="76 skills">
+  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fchongivan%2Fdotfiles%2Fmaster%2F.github%2Fskills.json&style=flat-square" alt="skill count">
   <img src="https://img.shields.io/badge/agents-Codex_%2B_Claude_Code-111?style=flat-square" alt="Codex and Claude Code">
   <img src="https://img.shields.io/badge/secrets_committed-0-2ea44f?style=flat-square" alt="0 secrets committed">
   <img src="https://img.shields.io/badge/works_on-my_machine-ff7a00?style=flat-square" alt="works on my machine">
 </p>
 
-My Mac's shell, Git and runtime settings, and the 76 skills that Codex and Claude Code share. [GNU Stow](https://www.gnu.org/software/stow/) links it all into place.
+My Mac's shell, Git and runtime settings, and the skills that Codex and Claude Code share. [GNU Stow](https://www.gnu.org/software/stow/) links it all into place.
 
 The Mac wins every argument. When the repo and the laptop disagree, the repo gets updated.
 

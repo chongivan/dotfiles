@@ -16,7 +16,7 @@ GNU Stow packages for Ivan's Mac, plus the shared agent skill library. Remote: `
 | `p10k/.p10k.zsh`, `p10k/.config/zsh/themes/` | `~/` | `.p10k.zsh` sources the Catppuccin theme file |
 | `git/.gitconfig` | `~/` | |
 | `mise/.config/mise/config.toml` | `~/.config/mise/` | |
-| `agents/.agents/skills/<name>/` | `~/.agents/skills/<name>` | Canonical skill source. 76 active skills |
+| `agents/.agents/skills/<name>/` | `~/.agents/skills/<name>` | Canonical skill source |
 | `agents/.agents/SITES.md` | `~/.agents/SITES.md` | Which account owns each website. **Gitignored, Mac only** |
 | `agents/.agents/PRIVATE.md` | `~/.agents/PRIVATE.md` | Personal IDs skills need (chat IDs, cloud projects, Notion IDs). **Gitignored, Mac only** |
 | `claude/.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Claude Code global rules |
@@ -52,6 +52,7 @@ Stow packages: `zsh p10k git mise agents claude codex`. `~/.agents/skills`, `~/.
 - **Commit and push only when Ivan asks.** For skills, use `skill-god sync`, which shows status and does only the option he picks.
 - No AI-attribution trailers (`Co-Authored-By: Claude` etc.) in commit messages.
 - The pre-commit hook runs `bin/skills-selfcheck`. Fix failures; don't bypass with `--no-verify`.
+- The same hook rewrites `.github/skills.json` (the README's skill-count badge) and stages it. Never write a skill count into README.md, this file or the GitHub description; the badge is the only place it lives.
 - Never commit secrets: no tokens, keys, passwords or `.local/` contents. Reference where a secret lives instead.
 - **This repo is public.** Personal IDs (phone numbers, chat IDs, emails, cloud project numbers, zone IDs, Notion IDs, server names) go in `~/.agents/PRIVATE.md`; the skill names the section. Paths use `~` or `$HOME`, never `/Users/<name>`.
 - Commits are authored as `801990+chongivan@users.noreply.github.com`.

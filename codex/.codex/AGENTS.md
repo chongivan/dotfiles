@@ -109,6 +109,10 @@ Required target shape:
 }
 ```
 
+## Dotfiles repo is public
+
+`~/.dotfiles` (and every skill in it) is public on GitHub. When writing or editing anything there, put personal details (phone numbers, chat IDs, emails, cloud project numbers, zone IDs, Notion IDs, server names, private app or site names) in `~/.agents/PRIVATE.md` and have the file name the section instead. Use `~` or `$HOME` in paths, never `/Users/<name>`.
+
 ## Skills: where to create them
 
 Skills are shared between Codex and Claude Code. Never write a skill directly into `~/.codex/skills`, `~/.claude/skills`, or a project `.claude/skills`.
