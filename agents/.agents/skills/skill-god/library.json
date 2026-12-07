@@ -1,0 +1,17 @@
+{
+  "about": "The library: the skills 'sg.py help' lists, in this order (the order gives the numbers). Change it with 'sg.py add' and 'sg.py remove'.",
+  "skills": [
+    {
+      "name": "music-studio",
+      "what": "Looping background music from a text description."
+    },
+    {
+      "name": "pic2svg",
+      "what": "Convert a local image to an editable SVG with the 8-bit Unlimited-SVG model."
+    },
+    {
+      "name": "nuke",
+      "what": "Delete the current T3 chat and its local provider transcript"
+    }
+  ]
+}

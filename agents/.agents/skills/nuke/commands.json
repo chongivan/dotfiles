@@ -1,0 +1,45 @@
+{
+  "about": "The only list of nuke commands. selfcheck writes it into SKILL.md. Change commands here, never in SKILL.md.",
+  "commands": [
+    {
+      "name": "help",
+      "short": "h",
+      "args": "",
+      "what": "Show this list of commands.",
+      "gist": "",
+      "how": "table"
+    },
+    {
+      "name": "check",
+      "short": "c",
+      "args": "",
+      "what": "Identify both local copies without deleting them.",
+      "gist": "check both copies",
+      "how": "script:check"
+    },
+    {
+      "name": "status",
+      "short": "st",
+      "args": "",
+      "what": "Show pending or failed cleanups.",
+      "gist": "show pending cleanups",
+      "how": "script:status"
+    },
+    {
+      "name": "retry",
+      "short": "r",
+      "args": "",
+      "what": "Retry provider cleanup for one failed deletion.",
+      "gist": "retry failed cleanup",
+      "how": "script:retry"
+    },
+    {
+      "name": "selfcheck",
+      "short": "sc",
+      "args": "",
+      "what": "For agents changing this skill: rewrite the command table in SKILL.md and check nothing is out of step.",
+      "gist": "",
+      "how": "script:selfcheck"
+    }
+  ]
+}

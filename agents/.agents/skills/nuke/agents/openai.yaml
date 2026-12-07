@@ -1,0 +1,6 @@
+interface:
+  display_name: "Nuke"
+  short_description: "Delete the current T3 chat and its local Codex or Claude tra"
+  default_prompt: "$nuke"
+policy:
+  allow_implicit_invocation: true

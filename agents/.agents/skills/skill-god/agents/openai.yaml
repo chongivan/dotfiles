@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill god"
+  short_description: "Make, list and save skills that have commands"
+  default_prompt: "Use $skill-god help to see the library."
+policy:
+  allow_implicit_invocation: true
