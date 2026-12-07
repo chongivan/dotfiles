@@ -25,16 +25,16 @@ function launch(job) {
 }
 function sameRun(t,job) {
   if (!t.explicit || t.runId!==job.runId || t.nativeId!==job.nativeId || t.driver!==job.driver)
-    throw Error('The chat changed after /nuke. The queued deletion was cancelled.');
+    throw Error('The chat changed after /nuke go. The queued deletion was cancelled.');
 }
 async function waitForEnd(job) {
   for (let i=0;i<150;i++) {
     const t=target(); sameRun(t,job);
     if (t.status==='completed') return;
-    if (['cancelled','failed'].includes(t.status)) throw Error('The /nuke turn did not complete.');
+    if (['cancelled','failed'].includes(t.status)) throw Error('The /nuke go turn did not complete.');
     await pause(2000);
   }
-  throw Error('Timed out waiting for the /nuke turn to finish.');
+  throw Error('Timed out waiting for the /nuke go turn to finish.');
 }
 async function worker(id) {
   const job=read(pathFor(id));
@@ -63,7 +63,8 @@ async function worker(id) {
   } finally { unlinkSync(lock); }
 }
 async function main() {
-  const mode=process.argv[2] || 'check';
+  const command = process.argv[2] || 'check';
+  const mode = command === 'g' ? 'go' : command;
   if (mode==='worker') { await worker(process.argv[3]); return; }
   if (mode==='status' || mode==='retry') {
     const list=jobs();
@@ -75,16 +76,16 @@ async function main() {
     const failed=list.filter(j=>j.error && !existsSync(pathFor(j.threadId)+'.lock'));
     if (failed.length!==1) throw Error('Retry requires exactly one failed job.');
     const j=failed[0];
-    if (!purged(j.threadId)) throw Error('The original T3 conversation still has history. Send /nuke there again.');
+    if (!purged(j.threadId)) throw Error('The original T3 conversation still has history. Send /nuke go there again.');
     delete j.error; save(j); launch(j); console.log('Retry queued.'); return;
   }
-  if (!['check','queue'].includes(mode)) throw Error('Unknown command.');
+  if (!['check','go'].includes(mode)) throw Error('Unknown command.');
   const t=target();
-  if (mode==='queue' && !t.explicit) throw Error('Only a standalone /nuke or $nuke user message authorizes deletion.');
+  if (mode==='go' && !t.explicit) throw Error('Send /nuke go or /nuke g as the entire message to confirm deletion.');
   await provider(t);
   await rpc('orchestration.searchThread',{threadId:t.threadId,query:randomUUID()});
   if (mode==='check') {
-    console.log('T3 thread '+t.threadId+' matches '+t.driver+' session '+t.nativeId+'. Read-only check passed.');
+    console.log('T3 thread '+t.threadId+' matches '+t.driver+' session '+t.nativeId+'. Send /nuke go to delete both.');
     return;
   }
   mkdirSync(folder,{recursive:true,mode:0o700});

@@ -1,0 +1,12 @@
+{
+  "about": "The only list of music-studio commands. 'ms.py help' prints it and 'ms.py selfcheck' writes it into SKILL.md. Change commands here, never in SKILL.md.",
+  "commands": [
+    {"name": "help", "short": "h", "args": "", "what": "Show this list of commands.", "how": "script:help"},
+    {"name": "gen", "short": "g", "args": "<what the music is and where it plays>", "what": "Compose new music from a description and render two different takes to choose from.", "gist": "two new takes", "how": "read:references/composing.md"},
+    {"name": "edit", "short": "e", "args": "<song> <change>", "what": "Change an existing song (\"slower\", \"more watery\", \"use the VCSL harp\") and render it as the next version.", "gist": "change a song", "how": "read:references/song-format.md"},
+    {"name": "libs", "short": "l", "args": "[word]", "what": "List the instruments: library, licence, and whether each is downloaded.", "gist": "list the instruments", "how": "script:libs"},
+    {"name": "fetch", "short": "f", "args": "<instrument>", "what": "Download one instrument into the shared folder and check every sound file arrived.", "gist": "download an instrument", "how": "script:fetch"},
+    {"name": "doctor", "short": "d", "args": "", "what": "Check the players (FluidSynth, sfizz, ffmpeg) and the shared folder are working.", "gist": "check the players", "how": "script:doctor"},
+    {"name": "selfcheck", "short": "s", "args": "", "what": "For agents changing this skill: rewrite the command table in SKILL.md and check nothing is out of step.", "how": "script:selfcheck"}
+  ]
+}

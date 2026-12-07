@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import xml.etree.ElementTree as ET
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Trace an image locally with Pic2SVG (Unlimited-SVG MLX 8-bit).")
+    parser.add_argument("image", type=Path)
+    parser.add_argument("output", type=Path, nargs="?")
+    args = parser.parse_args()
+    image = args.image.expanduser().resolve(strict=True)
+    output = (args.output or args.image.with_suffix(".svg")).expanduser().absolute()
+    if output.suffix.lower() != ".svg":
+        parser.error("Choose an output filename ending in .svg")
+    if os.path.lexists(output):
+        parser.error(f"Output already exists: {output}")
+    model = (Path.home() / "Library/Application Support/Pic2SVG/models/Xylolabs"
+             / "Unlimited-SVG-MLX-8bit/dd9f82792ed973748f6c9b54140a09fe31441460")
+    cli = Path.home() / ".local/libexec/pic2svg/pic2svg"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=".pic2svg-") as scratch:
+        subprocess.run([str(cli), str(image), "--model", str(model), "--int8",
+                        "--out", scratch, "--no-stream"], check=True)
+        svg = Path(scratch) / image.stem / "output.svg"
+        if not svg.is_file():
+            raise ValueError("Pic2SVG finished without producing a complete SVG.")
+        root = ET.parse(svg).getroot()
+        if root.tag.rsplit("}", 1)[-1] != "svg" or len(root) == 0:
+            raise ValueError("Pic2SVG produced an empty or invalid SVG.")
+        # Reserve the destination exclusively, then publish the verified file atomically.
+        with output.open("xb"):
+            pass
+        try:
+            os.replace(svg, output)
+        except OSError:
+            output.unlink()
+            raise
+    print(output)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Run server"
+  short_description: "Start the dead local server again"
+  default_prompt: "Use $rs to run the server."
+policy:
+  allow_implicit_invocation: false

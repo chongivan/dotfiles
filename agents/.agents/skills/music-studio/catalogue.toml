@@ -1,0 +1,164 @@
+# music-studio instrument catalogue. Read by scripts/ms.py (libs, fetch, validate, build).
+# Only libraries whose licence is on allowed_licences may be used. Add a library only after reading its licence file.
+# An instrument not listed here can still be used in a song as "library:Path/To/File.sfz" (sfizz libraries)
+# or "library:bank:program" (SoundFonts). List what a library holds with: ms.py libs --remote <library>
+
+allowed_licences = ["CC0-1.0", "MIT"]
+
+[library.vsco2-ce]
+name = "VSCO-2 Community Edition (Versilian Studios)"
+licence = "CC0-1.0"
+player = "sfizz"
+kind = "git"
+repo = "https://github.com/sgossner/VSCO-2-CE.git"
+branch = "SFZ"
+
+[library.vcsl]
+name = "Versilian Community Sample Library"
+licence = "CC0-1.0"
+player = "sfizz"
+kind = "git"
+repo = "https://github.com/sgossner/VCSL.git"
+branch = "sfz"
+
+[library.musescore-general]
+name = "MuseScore_General SoundFont"
+licence = "MIT"
+player = "fluidsynth"
+kind = "file"
+file = "MuseScore_General.sf3"
+url = "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3"
+licence_url = "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md"
+size_mb = 38
+
+# ---- VSCO-2 CE (recorded orchestra; the nicest flute, harp and plucked strings) ----
+[instrument.flute]
+library = "vsco2-ce"
+file = "FluteSusVib.sfz"
+family = "woodwind"
+note = "Warm flute with vibrato. Long soft tunes."
+[instrument.flute-plain]
+library = "vsco2-ce"
+file = "FluteSusNV.sfz"
+family = "woodwind"
+note = "Flute without vibrato; calmer."
+[instrument.oboe]
+library = "vsco2-ce"
+file = "OboeSusVib.sfz"
+family = "woodwind"
+note = "Reedy, pastoral."
+[instrument.harp]
+library = "vsco2-ce"
+file = "Harp.sfz"
+family = "plucked"
+note = "Concert harp. Running patterns and ripples."
+[instrument.pizzicato]
+library = "vsco2-ce"
+file = "ViolaEnsPizz.sfz"
+family = "strings"
+note = "Plucked viola section. Light tiptoe chords."
+[instrument.pizzicato-cello]
+library = "vsco2-ce"
+file = "CelloEnsPizz.sfz"
+family = "strings"
+note = "Plucked cellos; lower and rounder."
+[instrument.bass]
+library = "vsco2-ce"
+file = "ContrabassPizz.sfz"
+family = "strings"
+note = "Plucked double bass."
+[instrument.strings]
+library = "vsco2-ce"
+file = "ViolaEnsSusVib-Quiet.sfz"
+family = "strings"
+note = "Quiet held violas. Soft pad under a tune."
+[instrument.glockenspiel]
+library = "vsco2-ce"
+file = "Glockenspiel.sfz"
+family = "mallet"
+note = "Bright bell sparkle; use sparingly."
+[instrument.marimba]
+library = "vsco2-ce"
+file = "Marimba.sfz"
+family = "mallet"
+note = "Woody, bouncy, watery."
+[instrument.xylophone]
+library = "vsco2-ce"
+file = "Xylophone.sfz"
+family = "mallet"
+note = "Dry and playful."
+
+# ---- MuseScore_General (one SoundFont with every General MIDI sound; fills gaps) ----
+[instrument.celesta]
+library = "musescore-general"
+bank = 0
+program = 8
+low = "C4"
+high = "C8"
+family = "keys"
+note = "Bell-like keyboard. Gentle tunes and twinkles."
+[instrument.music-box]
+library = "musescore-general"
+bank = 0
+program = 10
+low = "C4"
+high = "C7"
+family = "keys"
+note = "Toy music box."
+[instrument.vibraphone-gm]
+library = "musescore-general"
+bank = 0
+program = 11
+low = "F3"
+high = "F6"
+family = "mallet"
+note = "Soft ringing metal bars; watery."
+[instrument.kalimba-gm]
+library = "musescore-general"
+bank = 0
+program = 108
+low = "C3"
+high = "C6"
+family = "plucked"
+note = "Thumb piano."
+[instrument.brush-kit]
+library = "musescore-general"
+bank = 128
+program = 40
+drums = true
+family = "drums"
+note = "Soft brushed drum kit. Drum names: kick, rim, snare, hat, openhat, ride, shaker, tambourine, triangle, woodblock."
+[instrument.standard-kit]
+library = "musescore-general"
+bank = 128
+program = 0
+drums = true
+family = "drums"
+note = "Plain drum kit with sticks; louder than the brush kit."
+
+# ---- VCSL (mallets, kalimbas, recorders, ocarinas, folk harp, hand percussion) ----
+[instrument.vibraphone]
+library = "vcsl"
+file = "Idiophones/Struck Idiophones/Vibraphone - Soft Mallets.sfz"
+family = "mallet"
+note = "Recorded vibraphone, soft mallets. Watery, glowing."
+[instrument.kalimba]
+library = "vcsl"
+file = "Idiophones/Plucked Idiophones/Kalimba, Kenya.sfz"
+family = "plucked"
+note = "Recorded thumb piano. Small and cosy."
+[instrument.ocarina]
+library = "vcsl"
+file = "Aerophones/Edge-blown Aerophones/Ocarina, Typical - Sus.sfz"
+family = "woodwind"
+note = "Round, hollow whistle. Simple folk tunes."
+[instrument.recorder]
+library = "vcsl"
+file = "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain.sfz"
+family = "woodwind"
+note = "Alto recorder. Plain and woody."
+[instrument.folk-harp]
+library = "vcsl"
+file = "Chordophones/Composite Chordophones/Folk Harp.sfz"
+family = "plucked"
+note = "Smaller, brighter harp."

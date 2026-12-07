@@ -30,6 +30,8 @@ Use this skill to create or steer background Codex chats reliably.
 5. After creating each thread, immediately call `set_thread_title` when the user requested a name or when names help track many spawned chats.
 6. If a create call times out, do not blindly retry. First call `list_threads` with the intended title or prompt keywords to see whether the thread was created. Retry only if it is not found.
 
+For workers assigned IAB preview checks, include the exact episode or project URL when known. Instruct the worker to recheck browser and tab inventory after its final reviewer response and immediately before handoff. As soon as the exact URL appears in inventory or ambient context, attach to that existing tab without reloading and continue verification. A queued open or earlier missing-provider error applies only to that attempt. Respect explicit access denials.
+
 ## Prompt Injection
 
 When spawning from an existing coordination chat, wrap the user’s requested prompt so the worker can see the delegation source:

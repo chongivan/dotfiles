@@ -45,7 +45,7 @@ export function target() {
       ON m.thread_id=r.thread_id AND m.message_id=json_extract(r.payload_json,'$.userMessageId')
       WHERE r.thread_id=? ORDER BY r.ordinal DESC LIMIT 1`).get(threadId);
     if (!run) throw Error('No current run found.');
-    const explicit = ['/nuke','$nuke'].includes(run.prompt?.trim());
+    const explicit = ['/nuke go', '/nuke g', '$nuke go', '$nuke g'].includes(run.prompt?.trim());
     return {threadId, driver:ref.driver, nativeId:ref.nativeId, runId:run.run_id,
       status:run.status, explicit, workspace:JSON.parse(row.payload_json).worktreePath};
   });

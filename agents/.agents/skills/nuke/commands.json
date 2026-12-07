@@ -2,6 +2,14 @@
   "about": "The only list of nuke commands. selfcheck writes it into SKILL.md. Change commands here, never in SKILL.md.",
   "commands": [
     {
+      "name": "/nuke",
+      "short": "—",
+      "args": "",
+      "what": "Preview the current T3 chat and its local provider transcript. Read-only.",
+      "gist": "preview current chat",
+      "how": "script:check"
+    },
+    {
       "name": "help",
       "short": "h",
       "args": "",
@@ -13,9 +21,17 @@
       "name": "check",
       "short": "c",
       "args": "",
-      "what": "Identify both local copies without deleting them.",
+      "what": "Run the same preview as /nuke.",
       "gist": "check both copies",
       "how": "script:check"
+    },
+    {
+      "name": "go",
+      "short": "g",
+      "args": "",
+      "what": "Confirm deletion of this T3 chat and its local provider transcript.",
+      "gist": "confirm deletion",
+      "how": "script:go"
     },
     {
       "name": "status",

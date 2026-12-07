@@ -1,0 +1,29 @@
+{
+  "about": "Edit commands here. skill-god generates the table in SKILL.md.",
+  "commands": [
+    {
+      "name": "help",
+      "short": "h",
+      "args": "",
+      "what": "Show this list of commands.",
+      "gist": "",
+      "how": "table"
+    },
+    {
+      "name": "convert",
+      "short": "c",
+      "args": "<image> [output.svg]",
+      "what": "Convert a local image to an editable SVG.",
+      "gist": "convert an image",
+      "how": "script:pic2svg"
+    },
+    {
+      "name": "selfcheck",
+      "short": "sc",
+      "args": "",
+      "what": "Refresh the command table and check the skill files.",
+      "gist": "",
+      "how": "script:selfcheck"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pic2SVG"
+  short_description: "Convert local images to editable SVGs on Apple Silicon"
+  default_prompt: "Use $pic2svg help to see its commands."
+policy:
+  allow_implicit_invocation: true
