@@ -39,3 +39,7 @@ gemini/.gemini/antigravity/browserOnboardingStatus.txt
 # Session/cookie data (safety net)
 *session*
 *cookie*
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# skills-selfcheck: run every skill's own check. A skill opts in by having an executable scripts/selfcheck.
+# Used by the pre-commit hook (.git/hooks/pre-commit), so a skill that is out of step cannot be committed.
+# Install the hook on a new machine with: ~/.dotfiles/bin/skills-selfcheck --install-hook
+set -uo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [ "${1:-}" = "--install-hook" ]; then
+  hook="$root/.git/hooks/pre-commit"
+  if [ -e "$hook" ] && ! grep -q skills-selfcheck "$hook"; then echo "skills-selfcheck: $hook exists; add a line running bin/skills-selfcheck to it" >&2; exit 1; fi
+  printf '#!/bin/sh\nexec "$(git rev-parse --show-toplevel)/bin/skills-selfcheck"\n' > "$hook"; chmod +x "$hook"; echo "installed $hook"; exit 0
+fi
+fail=0
+for check in "$root"/agents/.agents/skills/*/scripts/selfcheck; do
+  [ -x "$check" ] || continue
+  name=$(basename "$(dirname "$(dirname "$check")")")
+  if out=$("$check" 2>&1); then echo "ok   $name"; else echo "FAIL $name"; echo "$out" | sed 's/^/     /'; fail=1; fi
+done
+exit $fail

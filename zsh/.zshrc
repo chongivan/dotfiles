@@ -78,7 +78,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions zsh-syntax-highlighting asdf)
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -144,26 +144,21 @@ fi
 export PATH="/opt/homebrew/bin:$PATH"
 
 # Mise 2025-10-15
-eval "$(mise activate zsh)"
+command -v mise >/dev/null && eval "$(mise activate zsh)"
 
-# Antigravity — launch via `open` so CDP (remote-debugging-port) is always active.
-# agy runs ELECTRON_RUN_AS_NODE=1 which skips argv.json and all --args flags.
-ag() { open -a Antigravity "${@:-.}" --args --remote-debugging-port=9222; }
 
 # Inkscape 2025 12 31
 alias inkscape="/Applications/Inkscape.app/Contents/MacOS/inkscape"
 
 # postgresapp.com 2026 01 22
 export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"
-# Added by Antigravity (agy CLI still needed for some internal tasks)
-export PATH="~/.antigravity/antigravity/bin:$PATH"
 
-# 🎮 zsh-play plugin — uses `ag` function (CDP-enabled launcher)
-export PLAY_OPEN_CMD="ag"
-source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
+# 🎮 zsh-play plugin — `play` opens the new folder in Finder (its default, agy, is gone)
+export PLAY_OPEN_CMD="open"
+[[ -f "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh" ]] && source "$HOME/dev/iv/open_source/zsh-play/play.plugin.zsh"
 
 # zsh-cc plugin — Claude Code workspace manager
-source "$HOME/dev/iv/open_source/zsh-cc/cc.plugin.zsh"
+[[ -f "$HOME/dev/iv/open_source/zsh-cc/cc.plugin.zsh" ]] && source "$HOME/dev/iv/open_source/zsh-cc/cc.plugin.zsh"
 
 # zsh-codex plugin — Codex Desktop workspace manager
-source "$HOME/dev/iv/open_source/zsh-codex/codex.plugin.zsh"
+[[ -f "$HOME/dev/iv/open_source/zsh-codex/codex.plugin.zsh" ]] && source "$HOME/dev/iv/open_source/zsh-codex/codex.plugin.zsh"

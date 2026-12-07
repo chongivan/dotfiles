@@ -1,5 +1,13 @@
 # Global preferences
 
+## Browser shorthand
+
+When Ivan says "iab" (case-insensitive), he means the in-app browser: the browser built into the app he is using (in the Claude desktop app, the Browser pane and its built-in browser tools). Treat it as an explicit request for that browser, not Chrome or his default browser.
+
+## Websites, search and analytics accounts
+
+Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which account (<main account> = main, <historical account> = historical only) owns what for each site, and where each project's keys live. Update it when that changes.
+
 ## Git commits
 - Never add `Co-Authored-By: Claude` (or any AI-attribution) trailers to commit messages.
 
@@ -7,6 +15,7 @@
 
 Skills are shared between Codex and Claude Code. Never write a skill directly into `~/.codex/skills`, `~/.claude/skills`, or a project `.claude/skills`.
 
+- **A skill that has commands** (help, create, edit and so on, like `music-studio`): make and change it with the `skill-god` skill. It lays out the files, keeps the command table in step and links the skill. Skills are committed and pushed only through `skill-god sync`, which checks first and then does only the option Ivan picks.
 - **Global skill** (useful across projects): create `~/.dotfiles/agents/.agents/skills/<name>/SKILL.md` (kebab-case folder, `name:` matching the folder, single-quoted `description:`), then run `cd ~/.dotfiles && stow -R agents && ~/.dotfiles/bin/agents-sync --global`.
 - **Project skill**: create `<repo>/.agents/skills/<name>/SKILL.md`, then run `~/.dotfiles/bin/agents-sync --project <repo>`. That adds a committable relative symlink in `<repo>/.claude/skills/` so Claude Code sees it; commit both.
 - Codex reads `.agents/skills` natively. Claude Code only reads `.claude/skills`, which `agents-sync` keeps mirrored (it also runs on every Claude Code session start). Antigravity is retired; do not write to `~/.gemini`.

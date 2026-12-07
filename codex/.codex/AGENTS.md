@@ -4,6 +4,10 @@
 
 When Ivan says "iab" (case-insensitive), he means the in-app browser. Treat it as an explicit request for that browser and use the in-app Browser tools.
 
+## Websites, search and analytics accounts
+
+Before touching Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, or a site's DNS verification records, read `~/.agents/SITES.md`. It says which account (<main account> = main, <historical account> = historical only) owns what for each site, and where each project's keys live. Update it when that changes.
+
 ## Chrome Browser Control
 
 When testing or inspecting webpages in Google Chrome, use the Codex Chrome extension connector first. Do not use Computer Use for Chrome webpage testing unless the Chrome connector fails, the user explicitly asks for visual desktop control, or the task requires operating non-web Chrome UI that the connector cannot reach.
@@ -104,7 +108,21 @@ Required target shape:
 
 Skills are shared between Codex and Claude Code. Never write a skill directly into `~/.codex/skills`, `~/.claude/skills`, or a project `.claude/skills`.
 
+- **A skill that has commands** (help, create, edit and so on, like `music-studio`): make and change it with the `skill-god` skill. It lays out the files, keeps the command table in step and links the skill. Skills are committed and pushed only through `skill-god sync`, which checks first and then does only the option Ivan picks.
 - **Global skill** (useful across projects): create `~/.dotfiles/agents/.agents/skills/<name>/SKILL.md` (kebab-case folder, `name:` matching the folder, single-quoted `description:`), then run `cd ~/.dotfiles && stow -R agents && ~/.dotfiles/bin/agents-sync --global`.
 - **Project skill**: create `<repo>/.agents/skills/<name>/SKILL.md`, then run `~/.dotfiles/bin/agents-sync --project <repo>`. That adds a committable relative symlink in `<repo>/.claude/skills/` so Claude Code sees it; commit both.
 - Codex reads `.agents/skills` natively. Claude Code only reads `.claude/skills`, which `agents-sync` keeps mirrored (it also runs on every Claude Code session start). Antigravity is retired; do not write to `~/.gemini`.
 - After installing a skill with any installer (`npx skills add`, `$skill-installer`), move the installed folder into `~/.dotfiles/agents/.agents/skills/` if it landed elsewhere, then `stow -R agents` and run `agents-sync`.
+
+## Pic2SVG shorthand
+
+When a message starts with `/pic2svg`, use the global `pic2svg` skill at `~/.agents/skills/pic2svg/SKILL.md` with the supplied image and output paths.
+
+## Messages received during ongoing work
+
+Keep each request open until Ivan has received its result. If another message arrives while you are working, carry forward all unfinished work and any completed results you still owe him, including across interruptions and context summaries.
+
+- Apply corrections to the affected work before the next step. Honor a clear stop, pause or replacement immediately and preserve any other requests still in scope.
+- Answer a quick question or status request when it arrives, then resume the open task. For independent commands, deliver each result in request order unless Ivan sets a different priority. If a command requires exact output, give it its own message.
+- If a tool already ran, use its recorded result. After an interruption, check the outcome before retrying anything with side effects.
+- Before ending, check every open prompt against what Ivan has actually received. Finish anything you can and identify any specific blocker for the rest.
