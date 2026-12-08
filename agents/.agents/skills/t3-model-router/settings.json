@@ -1,0 +1,69 @@
+{
+  "about": "Rules t3-model-router follows. Change with `router.py set <key> <value>`, e.g. tasks.coding.effort xhigh or pace.critical_used 85.",
+  "models": {
+    "opus": "claude-opus-5-5",
+    "fable": "claude-fable-5-2",
+    "astra": "gpt-6.2-astra"
+  },
+  "tasks": {
+    "research": {
+      "task": "Web research, lookups, searching files",
+      "run_as": "helper",
+      "model": "opus",
+      "effort": "medium",
+      "on_codex": "astra medium"
+    },
+    "coding": {
+      "task": "Most coding",
+      "run_as": "chat",
+      "model": "opus",
+      "effort": "high",
+      "on_codex": "astra high"
+    },
+    "hard-coding": {
+      "task": "Hard coding, tricky bugs",
+      "run_as": "chat",
+      "model": "opus",
+      "effort": "xhigh",
+      "on_codex": "astra xhigh"
+    },
+    "judgement": {
+      "task": "Planning, hard judgement, orchestration",
+      "run_as": "chat",
+      "model": "fable",
+      "effort": "high",
+      "on_codex": "astra xhigh"
+    },
+    "quick": {
+      "task": "Quick questions, small edits",
+      "run_as": "chat",
+      "model": "keep",
+      "effort": "keep",
+      "on_codex": "keep"
+    },
+    "codex-only": {
+      "task": "Image generation, native Mac app control",
+      "run_as": "delegate",
+      "model": "astra",
+      "effort": "high",
+      "on_codex": "astra high"
+    }
+  },
+  "never": [
+    "fable above high",
+    "astra max",
+    "ultracode"
+  ],
+  "fast_mode": "only-when-spare",
+  "announce": true,
+  "pace": {
+    "save_above": 100,
+    "spare_below": 60,
+    "spare_within_hours": 36,
+    "critical_used": 90,
+    "critical_hours": 12,
+    "remind_reset_days": 5,
+    "stale_minutes": 30,
+    "sinking_margin": 15
+  }
+}

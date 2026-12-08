@@ -16,6 +16,10 @@
     {
       "name": "t3-citation-highlight",
       "what": "Change the T3 Code citation flash: color, strength and blink timing"
+    },
+    {
+      "name": "t3-model-router",
+      "what": "Pick model and effort per task from task type and usage pace; show or change the rules"
     }
   ]
 }

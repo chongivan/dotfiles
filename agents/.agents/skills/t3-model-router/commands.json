@@ -1,0 +1,61 @@
+{
+  "about": "The only list of t3-model-router commands. selfcheck writes it into SKILL.md. Change commands here, never in SKILL.md.",
+  "commands": [
+    {
+      "name": "help",
+      "short": "h",
+      "args": "",
+      "what": "Show this list of commands.",
+      "gist": "",
+      "how": "table"
+    },
+    {
+      "name": "show",
+      "short": "s",
+      "args": "",
+      "what": "Show the task table, the pace settings and this chat's current model and effort.",
+      "gist": "current rules",
+      "how": "text"
+    },
+    {
+      "name": "limits",
+      "short": "l",
+      "args": "",
+      "what": "Show how much of each Claude and Codex limit is used, the pace, and any banked resets.",
+      "gist": "usage and pace",
+      "how": "script:limits"
+    },
+    {
+      "name": "set",
+      "short": "st",
+      "args": "<what to change>",
+      "what": "Change a rule, such as the effort for a task type or the point where a limit counts as nearly out.",
+      "gist": "change a rule",
+      "how": "text"
+    },
+    {
+      "name": "log",
+      "short": "lg",
+      "args": "[how many]",
+      "what": "List the most recent model and effort switches with their reasons.",
+      "gist": "recent switches",
+      "how": "script:log"
+    },
+    {
+      "name": "advise",
+      "short": "a",
+      "args": "",
+      "what": "For agents at the start of a task: print the limits, the task table and how to adjust for usage right now.",
+      "gist": "",
+      "how": "script:advise"
+    },
+    {
+      "name": "selfcheck",
+      "short": "sc",
+      "args": "",
+      "what": "For agents changing this skill: rewrite the command table in SKILL.md and check nothing is out of step.",
+      "gist": "",
+      "how": "script:selfcheck"
+    }
+  ]
+}
