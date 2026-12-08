@@ -670,6 +670,13 @@ def unpushed_problems(root, rel):
     return probs, n
 
 
+def tidy_badge(root):
+    """The commit hook re-stages .github/skills.json while a path-limited commit runs, leaving a stale copy staged. Unstage it when the file already matches the commit."""
+    b = '.github/skills.json'
+    if (root / b).exists() and run('git', 'diff', '--quiet', 'HEAD', '--', b, cwd=root).returncode == 0:
+        run('git', 'reset', '-q', '--', b, cwd=root)
+
+
 def cmd_save(a):
     """Commit the skills folder (or only the named skills) and push. Run only when the person picked it."""
     lines, failed = doctor()
@@ -694,6 +701,7 @@ def cmd_save(a):
         body = [] if len(names) <= 4 else ['-m', ', '.join(names)]
         r = run('git', 'commit', '-m', msg, *body, '--', *paths, cwd=root)
         if r.returncode: die('The commit was refused (nothing was pushed):\n' + r.stdout + r.stderr)
+        tidy_badge(root)
         print('Committed: ' + run('git', 'log', '-1', '--format=%h %s', cwd=root).stdout.strip())
     elif run('git', 'rev-list', '--count', '@{u}..HEAD', cwd=root).stdout.strip() in ('', '0'):
         print(f'Nothing to save: every skill is already on GitHub ({remote}).'); return
@@ -745,6 +753,7 @@ def cmd_autosave(a):
     if r.returncode: die('git add failed, nothing saved:\n' + r.stderr)
     r = run('git', 'commit', '-m', msg, '--', *paths, cwd=root)
     if r.returncode: die('The commit was refused (nothing was pushed):\n' + r.stdout + r.stderr)
+    tidy_badge(root)
     print('Committed: ' + run('git', 'log', '-1', '--format=%h %s', cwd=root).stdout.strip())
     behind = run('git', 'rev-list', '--count', 'HEAD..@{u}', cwd=root).stdout.strip()
     if behind not in ('', '0'):
