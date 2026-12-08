@@ -5,7 +5,7 @@ description: 'Make, change, list and run skills that have commands (like music-s
 
 # skill-god
 
-Keeps the library of skills that have commands, makes new ones in the same shape, and saves skills to GitHub. The script does the fixed work; you decide what a skill's commands are and write them.
+Keeps the library of skills that have commands, makes new ones in the same shape, and saves skills to GitHub on its own after every change. The script does the fixed work; you decide what a skill's commands are and write them.
 
 **If you change any file in this skill, run `python3 ~/.agents/skills/skill-god/scripts/sg.py selfcheck` before you finish.** Commands are added, renamed or removed only in `commands.json`; selfcheck writes the table below from it.
 
@@ -22,9 +22,9 @@ The script is `~/.agents/skills/skill-god/scripts/sg.py` (called `sg.py` below; 
 | `edit/change <skill> <change>` | `e/c` | Change an existing skill or one of its commands. |
 | `add <skill>` | `a` | Register an existing skill so it appears in `ls`. |
 | `remove <number or skill>` | `r` | Remove the library entry. The files stay on disk. |
-| `archive <skill>` | `ar` | Move a shared skill out of the agents’ skill folders. Keep its files for restore. Use sync to save the move to GitHub. |
+| `archive <skill>` | `ar` | Move a shared skill out of the agents’ skill folders. Keep its files for restore. |
 | `archived` | `al` | List the skills you can restore. |
-| `restore <skill>` | `rs` | Make an archived skill available to Codex and Claude again. Use sync to save the move to GitHub. |
+| `restore <skill>` | `rs` | Make an archived skill available to Codex and Claude again. |
 | `sync` | `s` | List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Skills changed in a chat are saved on their own at the end of that chat’s turn; use this for anything left over. |
 | `selfcheck [skill]` | `sc` | Regenerate the help table and check the skill files. Defaults to skill-god. |
 <!-- commands:end -->
@@ -38,7 +38,7 @@ How to read a request (the person types loosely; work out what they mean, don't 
 - Text that describes a skill that does not exist yet: treat it as `create`, and say so.
 - `add`, `remove`: run `sg.py <command> <the rest>` and show what it printed, in plain words if it failed.
 
-For archive, archived and restore, run the matching sg.py command. When moving a registered skill, include skill-god in the sync selection to save its library change.
+For archive, archived and restore, run the matching sg.py command. When moving a registered skill, autosave skill-god too, for its library change.
 
 ## create and edit
 
