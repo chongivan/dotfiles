@@ -12,6 +12,7 @@
   sg.py link [--project DIR]         link skills so Claude Code and Codex see them
   sg.py sync                         check every skill, the links and what is not on GitHub; changes nothing, lists options
   sg.py save [skill ...]             an option of sync: look for secrets, commit those skills (or all), push
+  sg.py autosave <skill ...> --mine <file ...>   save what this chat changed, only if every check passes
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
@@ -583,6 +584,92 @@ def scan(root, files):
     return hits
 
 
+BLOCKED = re.compile(r'(?i)(^|/)(\.env(\..*)?|settings\.local\.json|credentials[^/]*\.json|private\.md|id_(rsa|ed25519|ecdsa)[^/]*|[^/]*\.(pem|key|p12|pfx|jsonl|sqlite|db|keychain))$')
+
+
+def private_values():
+    """Values that must never be published: everything listed in ~/.agents/PRIVATE.md, this Mac's home path, the git email."""
+    vals = {str(HOME)}
+    pm = HOME / '.agents' / 'PRIVATE.md'
+    if pm.exists():
+        for line in pm.read_text().splitlines():
+            if not line.lstrip().startswith('- ') or ': ' not in line: continue
+            v = line.rsplit(': ', 1)[1].strip()
+            for x in (re.findall(r'`([^`]+)`', v) or [v]):
+                x = x.strip()
+                if len(x) >= 6 and not x.startswith('<'): vals.add(x)
+    email = run('git', 'config', 'user.email', cwd=SKILLS).stdout.strip()
+    if email: vals.add(email)
+    return {v.lower() for v in vals}
+
+
+def mask(v):
+    return v[:2] + '…' + f' ({len(v)} characters)'
+
+
+def gitleaks_files(root, files):
+    """Run gitleaks on each file. Returns hit lines (secrets redacted). Missing gitleaks is a hit, not a pass."""
+    from shutil import which
+    if not which('gitleaks'): return ['gitleaks is not installed (brew install gitleaks); the auto-save needs it']
+    hits = []
+    for f in files:
+        r = run('gitleaks', 'dir', root / f, '--no-banner', '--redact', '--exit-code', '9', '--report-format', 'json', '--report-path', '-', cwd=root)
+        if r.returncode == 9:
+            try: found = json.loads(r.stdout or '[]')
+            except ValueError: found = [{}]
+            for x in found: hits.append(f"{f}:{x.get('StartLine', '?')}: gitleaks found {x.get('Description', 'a secret')}")
+        elif r.returncode not in (0, 9):
+            hits.append(f'{f}: gitleaks could not check it: ' + (r.stderr.strip().splitlines() or ['unknown error'])[-1])
+    return hits
+
+
+def deep_scan(root, files, size_limit=5_000_000):
+    """Every check a file must pass before it is published."""
+    hits, priv = [], private_values()
+    for p in files:
+        if BLOCKED.search(p): hits.append(f'{p}: this kind of file is never published (agent settings, keys, transcripts, databases, .env)'); continue
+        f = root / p
+        try:
+            if f.stat().st_size > size_limit: hits.append(f'{p}: the file is over {size_limit // 1_000_000} MB'); continue
+            text = f.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        low = text.lower()
+        for v in priv:
+            if v in low:
+                n = low[:low.index(v)].count('\n') + 1
+                hits.append(f'{p}:{n}: contains a private value from PRIVATE.md, the home path or the git email: {mask(v)}')
+    return scan(root, files) + hits + gitleaks_files(root, [p for p in files if not BLOCKED.search(p) and (root / p).exists()])
+
+
+def unpushed_problems(root, rel):
+    """Older commits on this branch not yet on GitHub: they must touch only skill folders and pass the same checks."""
+    if run('git', 'rev-parse', '@{u}', cwd=root).returncode: return [], 0
+    n = int(run('git', 'rev-list', '--count', '@{u}..HEAD', cwd=root).stdout.strip() or 0)
+    if not n: return [], 0
+    probs = []
+    files = [x for x in run('git', 'diff', '--name-only', '@{u}..HEAD', cwd=root).stdout.split('\n') if x]
+    for x in files:
+        if not (x.startswith(str(rel) + '/') or x.startswith(str(ARCHIVE) + '/')):
+            probs.append(f'an unpushed commit changes {x}, which is outside the skills folder')
+    added = [l[1:] for l in run('git', 'diff', '-U0', '@{u}..HEAD', cwd=root).stdout.splitlines() if l.startswith('+') and not l.startswith('+++')]
+    blob, priv = '\n'.join(added), private_values()
+    for what, rx in SECRETS:
+        if re.search(rx, blob): probs.append(f'an unpushed commit adds what looks like {what}')
+    for v in priv:
+        if v in blob.lower(): probs.append(f'an unpushed commit adds a private value: {mask(v)}')
+    for x in files:
+        if BLOCKED.search(x): probs.append(f'an unpushed commit adds {x}, a kind of file that is never published')
+    from shutil import which
+    if which('gitleaks'):
+        r = run('gitleaks', 'git', '--no-banner', '--redact', '--exit-code', '9', '--log-opts', '@{u}..HEAD', '--report-format', 'json', '--report-path', '-', '.', cwd=root)
+        if r.returncode == 9: probs.append('gitleaks found a secret in an unpushed commit')
+        elif r.returncode: probs.append('gitleaks could not check the unpushed commits')
+    else:
+        probs.append('gitleaks is not installed, so the unpushed commits cannot be checked')
+    return probs, n
+
+
 def cmd_save(a):
     """Commit the skills folder (or only the named skills) and push. Run only when the person picked it."""
     lines, failed = doctor()
@@ -595,7 +682,7 @@ def cmd_save(a):
     if want:
         keep = lambda p: changed_skill(p, rel) in want
         live, gone, names = [p for p in live if keep(p)], [p for p in gone if keep(p)], want
-    hits = [] if a.not_secrets else scan(root, live)
+    hits = [] if a.not_secrets else deep_scan(root, live)
     if hits:
         print('\n'.join(hits)); die('save stopped: these look like secrets or are too big. Nothing was saved.')
     remote = run('git', 'remote', 'get-url', 'origin', cwd=root).stdout.strip()
@@ -620,6 +707,61 @@ def cmd_save(a):
     if left: print(f'Still not on GitHub: {", ".join(left)}.')
 
 
+def cmd_autosave(a):
+    """Save the skills this chat changed, without asking, only when every check passes. Never skips a check."""
+    root, rel, live, gone, names = unsaved()
+    mine = set()
+    for m in a.mine:
+        mp = Path(m).expanduser()
+        if mp.is_absolute():
+            try: mp = mp.resolve().relative_to(root.resolve())
+            except ValueError:
+                try: mp = (Path(m).expanduser()).relative_to(HOME / '.agents' / 'skills'); mp = rel / mp
+                except ValueError: die(f'--mine {m}: not inside the dotfiles repository')
+        mine.add(str(mp))
+    stopped, ok = [], []
+    for w in [x.lower().lstrip('/$') for x in a.skills]:
+        if w not in names: stopped.append(f'{w}: nothing changed, nothing to save'); continue
+        files = [p for p in live + gone if changed_skill(p, rel) == w]
+        foreign = [p for p in files if p not in mine]
+        if foreign:
+            stopped.append(f'{w}: has changes this chat did not make, so another chat may be working on it: ' + ', '.join(foreign[:5]) + (' …' if len(foreign) > 5 else '')); continue
+        d = SKILLS / w
+        if (d / 'commands.json').exists():
+            bad, _, _ = check_skill(d, True)
+            if bad: stopped.append(f'{w}: its selfcheck fails: ' + '; '.join(bad)); continue
+        hits = deep_scan(root, [p for p in files if p in live], size_limit=1_000_000)
+        if hits: stopped.append(f'{w}: a safety check failed, nothing saved:\n  ' + '\n  '.join(hits)); continue
+        ok.append((w, files))
+    for x in stopped: print('STOPPED ' + x)
+    if not ok: die('Nothing was saved.')
+    run('git', 'fetch', '--quiet', cwd=root)
+    probs, n = unpushed_problems(root, rel)
+    if probs: die(f'Nothing was saved: {n} older commit(s) on this Mac are waiting to be pushed and failed the checks:\n  ' + '\n  '.join(probs))
+    paths = sorted({str(p) for _, fs in ok for p in fs})
+    names_ok = [w for w, _ in ok]
+    msg = a.message or ('chore(skills): save ' + ', '.join(names_ok))
+    r = run('git', 'add', '-A', '--', *paths, cwd=root)
+    if r.returncode: die('git add failed, nothing saved:\n' + r.stderr)
+    r = run('git', 'commit', '-m', msg, '--', *paths, cwd=root)
+    if r.returncode: die('The commit was refused (nothing was pushed):\n' + r.stdout + r.stderr)
+    print('Committed: ' + run('git', 'log', '-1', '--format=%h %s', cwd=root).stdout.strip())
+    behind = run('git', 'rev-list', '--count', 'HEAD..@{u}', cwd=root).stdout.strip()
+    if behind not in ('', '0'):
+        r = run('git', 'pull', '--rebase', '--autostash', '--quiet', cwd=root)
+        if r.returncode:
+            run('git', 'rebase', '--abort', cwd=root)
+            die('GitHub has newer commits that clash with this one. The commit is saved on this Mac only; nothing was pushed:\n' + r.stderr.strip())
+        print(f'Brought in {behind} newer commit(s) from GitHub first.')
+    r = run('git', 'push', cwd=root)
+    if r.returncode: die('The push failed. The commit is saved on this Mac only:\n' + r.stderr.strip())
+    if n: print(f'Also pushed {n} older commit(s), which passed the same checks.')
+    remote = run('git', 'remote', 'get-url', 'origin', cwd=root).stdout.strip()
+    sha = run('git', 'rev-parse', 'HEAD', cwd=root).stdout.strip()
+    web = re.sub(r'^git@github\.com:', 'https://github.com/', remote).removesuffix('.git')
+    print(f'Pushed: {web}/commit/{sha}' if 'github.com' in web else f'Pushed to {remote}.')
+
+
 def main():
     ap = argparse.ArgumentParser(prog='sg.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, add_help=False)
     ap.add_argument('--usage', action='help')
@@ -636,6 +778,7 @@ def main():
     for action in ('archive', 'restore'):
         sub.add_parser(action).add_argument('skill')
     sub.add_parser('sync')
+    p = sub.add_parser('autosave'); p.add_argument('skills', nargs='+'); p.add_argument('--mine', nargs='+', required=True); p.add_argument('-m', '--message')
     p = sub.add_parser('save'); p.add_argument('skills', nargs='*'); p.add_argument('--not-secrets', action='store_true'); p.add_argument('-m', '--message')
     a = ap.parse_args()
     globals()['cmd_' + (a.cmd or 'help')](a)

@@ -34,7 +34,7 @@
 4. Add the commands to `commands.json`. Write the scripts and reference files. Fill every TODO in `SKILL.md`.
 5. `sg.py selfcheck <name>` until it prints ok. Run each script command once to see it work.
 6. `sg.py link`, then `sg.py add <name> --what "<under 90 characters>"`.
-7. Report: the command table, what you tried and what happened, and that it is not on GitHub until `sync`.
+7. `sg.py autosave` (see SKILL.md). Report: the command table, what you tried and what happened, and the commit link or what stopped the save.
 
 ## edit / change
 
@@ -42,4 +42,4 @@
 2. A change to commands goes in `commands.json` first. Never rename or remove a command the person uses without saying so in your reply.
 3. Change the section, script or reference file that the command uses.
 4. `sg.py selfcheck <name>`. If the skill has its own check (a script named in its `SKILL.md`), run that too.
-5. Report what changed in one or two lines.
+5. `sg.py autosave` (see SKILL.md). Report what changed and the commit link, or what stopped the save, in one or two lines.

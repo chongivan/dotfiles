@@ -10,7 +10,7 @@
     {"name": "archive", "short": "ar", "args": "<skill>", "what": "Move a shared skill out of the agents’ skill folders. Keep its files for restore. Use sync to save the move to GitHub.", "gist": "archive a skill", "how": "script:archive"},
     {"name": "archived", "short": "al", "args": "", "what": "List the skills you can restore.", "gist": "list archived skills", "how": "script:archived"},
     {"name": "restore", "short": "rs", "args": "<skill>", "what": "Make an archived skill available to Codex and Claude again. Use sync to save the move to GitHub.", "gist": "restore a skill", "how": "script:restore"},
-    {"name": "sync", "short": "s", "args": "", "what": "List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Saving pushes the branch, including earlier unpushed commits.", "gist": "check and show save options", "how": "script:sync"},
+    {"name": "sync", "short": "s", "args": "", "what": "List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Skills changed in a chat are saved on their own at the end of that chat’s turn; use this for anything left over.", "gist": "check and show save options", "how": "script:sync"},
     {"name": "selfcheck", "short": "sc", "args": "[skill]", "what": "Regenerate the help table and check the skill files. Defaults to skill-god.", "gist": "", "how": "script:selfcheck"}
   ]
 }

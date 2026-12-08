@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run by ~/.dotfiles/bin/skills-selfcheck (the dotfiles pre-commit hook). Fails if the skill is out of step.
+sg="$HOME/.agents/skills/skill-god/scripts/sg.py"
+[ -f "$sg" ] || exit 0
+exec python3 "$sg" selfcheck t3-citation-highlight --check

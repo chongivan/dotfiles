@@ -1,0 +1,6 @@
+interface:
+  display_name: "T3 citation highlight"
+  short_description: "Change the T3 Code citation flash color and timing"
+  default_prompt: "Use $t3-citation-highlight help to see its commands."
+policy:
+  allow_implicit_invocation: true

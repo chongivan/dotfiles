@@ -1,0 +1,13 @@
+{
+  "about": "The only list of t3-citation-highlight commands. selfcheck writes it into SKILL.md. Change commands here, never in SKILL.md.",
+  "commands": [
+    {"name": "help", "short": "h", "args": "", "what": "Show this list of commands.", "gist": "", "how": "table"},
+    {"name": "show", "short": "s", "args": "", "what": "Show the current color, peak strength and blink timeline.", "gist": "current settings", "how": "script:show"},
+    {"name": "color", "short": "c", "args": "<color name or hex>", "what": "Change the flash color (\"teal\", \"#1d6670\").", "gist": "change the color", "how": "text"},
+    {"name": "strength", "short": "st", "args": "<percent>", "what": "Change how strong the flash is at its peak, 1 to 100.", "gist": "change the strength", "how": "text"},
+    {"name": "timing", "short": "t", "args": "<change>", "what": "Change the blinks and fade (\"blinks later\", \"no blinks\", \"slower fade\") within the 3 seconds the app allows.", "gist": "change the blinks", "how": "text"},
+    {"name": "samples", "short": "sa", "args": "[colors or fades to compare]", "what": "Show a sample page of colors and fades side by side to choose from.", "gist": "compare options", "how": "read:references/samples.md"},
+    {"name": "restore", "short": "r", "args": "", "what": "Put the theme back from the saved copy after a reset or on a new Mac.", "gist": "restore the theme", "how": "script:restore"},
+    {"name": "selfcheck", "short": "sc", "args": "", "what": "For agents changing this skill: rewrite the command table in SKILL.md and check nothing is out of step.", "gist": "", "how": "script:selfcheck"}
+  ]
+}

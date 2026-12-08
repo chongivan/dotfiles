@@ -25,7 +25,7 @@ The script is `~/.agents/skills/skill-god/scripts/sg.py` (called `sg.py` below; 
 | `archive <skill>` | `ar` | Move a shared skill out of the agents’ skill folders. Keep its files for restore. Use sync to save the move to GitHub. |
 | `archived` | `al` | List the skills you can restore. |
 | `restore <skill>` | `rs` | Make an archived skill available to Codex and Claude again. Use sync to save the move to GitHub. |
-| `sync` | `s` | List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Saving pushes the branch, including earlier unpushed commits. |
+| `sync` | `s` | List every shared skill and archive on GitHub, flag differences on this Mac, and list local skills missing from GitHub. Choose which changes to commit. Skills changed in a chat are saved on their own at the end of that chat’s turn; use this for anything left over. |
 | `selfcheck [skill]` | `sc` | Regenerate the help table and check the skill files. Defaults to skill-god. |
 <!-- commands:end -->
 
@@ -54,7 +54,17 @@ Read `references/shape.md` first. It has the shape every skill with commands fol
 2. Start the reply with the Markdown status table printed by `sg.py sync`, copied exactly. Keep all seven rows in order, all names, and every empty or unknown cell. Include any reported problems, then copy the script’s closing result sentence and numbered choices exactly. Keep “Do nothing.” as the last choice on every run, including clean runs.
 3. Do only the option they pick: `sg.py link` links skills; `sg.py save` commits the skills folder and pushes it to GitHub; `sg.py save <skill> ...` commits the named skill folders and pushes the branch. Earlier unpushed commits on that branch are also published.
 
-Never link, commit or push before the person has picked, and never commit or push skills any other way. If something looks like a secret, show the lines it named and stop; `--not-secrets` skips that check and is only for when the person has looked and said so.
+In `sync`, never link, commit or push before the person has picked. Outside `sync`, the only way a skill is committed or pushed without asking is `autosave` below; never commit or push skills any other way. If something looks like a secret, show the lines it named and stop; `--not-secrets` skips that check and is only for when the person has looked and said so.
+
+## autosave (no command: it runs on its own)
+
+Run it at the end of any turn that changed files in a shared skill folder: `create`, `edit`, `add`, `remove`, `archive`, `restore`, a plain skill you made or edited, or a skill command that rewrites its own files. Do it in Codex and Claude Code alike.
+
+1. Keep a list of every file you created, changed or deleted in the skill folders this turn (including skill-god's `library.json` when you changed the library).
+2. `sg.py autosave <skill> [<skill> ...] --mine <file> [<file> ...] -m "<skill>: <what changed, in a few words>"`.
+3. Tell Ivan in one line what was saved, with the commit link it prints. If it printed `STOPPED` or failed, say in plain words what blocked it, that nothing was pushed for that skill, and what he can do. Do not retry by another route.
+
+Never pass `--not-secrets`, `--no-verify` or anything that skips a check, and never save files another chat changed (autosave stops on them: leave them for that chat or `sync`). If a secret or private value already reached GitHub, tell Ivan at once that it must be treated as stolen and rotated or changed; deleting the commit does not unpublish it.
 
 ## Gotchas
 
