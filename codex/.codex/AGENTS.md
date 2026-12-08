@@ -4,7 +4,7 @@
 
 When Ivan says "iab" (case-insensitive), he means the in-app browser. Treat it as an explicit request for that browser and use the in-app Browser tools.
 
-In T3 Code, open a local file in iab through the `iab-open` skill: run `python3 ~/.agents/skills/iab-open/scripts/iab_url.py <absolute path>` and open the URL it prints with `preview_open`. It reuses a running local server or starts one. Never open a file link or `file://` URL in T3's iab: images outside the page's folder break and the link expires after an hour. After changing a page that is already open, reload the tab (the skill's step 3) and check the change is on the page before saying it is updated; reopening the same URL shows the cached copy.
+In T3 Code, open a local file in iab through the `iab-open` skill: run `python3 ~/.agents/skills/iab-open/scripts/iab_url.py <absolute path>` and open the URL it prints with `preview_open` in a **new tab** (`reuseExistingTab: false`). Never load a page into a tab that already shows another page: Ivan loses what he was reading. It reuses a running local server or starts one. Never open a file link or `file://` URL in T3's iab: images outside the page's folder break and the link expires after an hour. After changing a page that is already open, reload the tab (the skill's step 3) and check the change is on the page before saying it is updated; reopening the same URL shows the cached copy.
 
 ## Websites, search and analytics accounts
 
@@ -111,17 +111,36 @@ Required target shape:
 
 ## Dotfiles repo is public
 
-`~/.dotfiles` (and every skill in it) is public on GitHub. When writing or editing anything there, put personal details (phone numbers, chat IDs, emails, cloud project numbers, zone IDs, Notion IDs, server names, private app or site names) in `~/.agents/PRIVATE.md` and have the file name the section instead. Use `~` or `$HOME` in paths, never `/Users/<name>`.
+`~/.dotfiles` (and every skill in it) is a public GitHub repo. Write everything there as if it were public. When writing or editing anything there, put personal details (phone numbers, chat IDs, emails, cloud project numbers, zone IDs, Notion IDs, server names, private app or site names) in `~/.agents/PRIVATE.md` and have the file name the section instead. Use `~` or `$HOME` in paths, never `/Users/<name>`.
+
+GitHub pushes for `~/.dotfiles` go only through the `skill-god` skill. Never run `git push`, `git commit` or `gh` there yourself.
+
+- After a turn that changed this file (`~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`), save it: `python3 ~/.agents/skills/skill-god/scripts/sg.py autosave global-rules --mine <the files you changed> -m "rules: <what changed>"`. Show Ivan the changed lines it prints and the commit link. If it prints `STOPPED`, say why and leave it.
+- After a turn that changed any other file in `~/.dotfiles` (not a skill, not these rules), save it: `python3 ~/.agents/skills/skill-god/scripts/sg.py autosave dotfiles --mine <the files you changed> -m "<what changed>"`. If it prints `STOPPED`, say why and leave it.
 
 ## Skills: where to create them
 
 Skills are shared between Codex and Claude Code. Never write a skill directly into `~/.codex/skills`, `~/.claude/skills`, or a project `.claude/skills`.
 
-- **A skill that has commands** (help, create, edit and so on, like `music-studio`): make and change it with the `skill-god` skill. It lays out the files, keeps the command table in step and links the skill. Skills are committed and pushed only through `skill-god sync`, which checks first and then does only the option Ivan picks.
+- **A skill that has commands** (help, create, edit and so on, like `music-studio`): make and change it with the `skill-god` skill. It lays out the files, keeps the command table in step and links the skill. Skills are committed and pushed only through `skill-god`: its autosave at the end of a turn, or `skill-god sync`, which checks first and then does only the option Ivan picks.
 - **Global skill** (useful across projects): create `~/.dotfiles/agents/.agents/skills/<name>/SKILL.md` (kebab-case folder, `name:` matching the folder, single-quoted `description:`), then run `cd ~/.dotfiles && stow -R agents && ~/.dotfiles/bin/agents-sync --global`.
 - **Project skill**: create `<repo>/.agents/skills/<name>/SKILL.md`, then run `~/.dotfiles/bin/agents-sync --project <repo>`. That adds a committable relative symlink in `<repo>/.claude/skills/` so Claude Code sees it; commit both.
 - Codex reads `.agents/skills` natively. Claude Code only reads `.claude/skills`, which `agents-sync` keeps mirrored (it also runs on every Claude Code session start). Antigravity is retired; do not write to `~/.gemini`.
 - After installing a skill with any installer (`npx skills add`, `$skill-installer`), move the installed folder into `~/.dotfiles/agents/.agents/skills/` if it landed elsewhere, then `stow -R agents` and run `agents-sync`.
+
+## Model and effort routing
+
+At the start of each new task (not on every message, and not for quick questions or small edits), run `python3 ~/.agents/skills/t3-model-router/scripts/router.py advise` and follow what it prints. It gives the model and effort for each kind of task, adjusted for how fast the Claude and Codex limits are being used.
+
+In T3 Code a hook may refuse a command and ask for `router.py decide <task type>`. Run that as its own command, with nothing else on the line, and do exactly what it prints; it replaces `advise` for that message. If Ivan says to keep a chat on its model, run `router.py hold on "<his words>"` and change nothing until he says the router is free again (`router.py hold off`). Never use `hold` or the `quick` task type to get past a refusal.
+
+- Helpers and subagents: start each one on the model and effort its task type calls for. Web research and lookups do not need the strongest model.
+- This chat: changing effort is free, so do it. Change the model only at the start of a task in a short chat; in a long chat, hand the task to a helper on the right model. In T3 Code, use `t3_thread_configure`.
+- Move a chat to the other provider only when the script says a limit is nearly out.
+- Never spend a banked reset, never use ultracode unless Ivan asks in that message, and use fast mode only when the script allows it.
+- When you change a chat's model or effort, say so in one line of your reply with the reason, and log it with `router.py log add "<what changed and why>"`.
+
+The rules live in the `t3-model-router` skill (`show`, `limits`, `set`, `hold`, `checks`, `log`). If the script is missing or fails, carry on with the current model and say so once.
 
 ## Pic2SVG shorthand
 

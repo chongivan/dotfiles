@@ -66,6 +66,10 @@ Run it at the end of any turn that changed files in a shared skill folder: `crea
 
 Never pass `--not-secrets`, `--no-verify` or anything that skips a check, and never save files another chat changed (autosave stops on them: leave them for that chat or `sync`). If a secret or private value already reached GitHub, tell Ivan at once that it must be treated as stolen and rotated or changed; deleting the commit does not unpublish it.
 
+The two global rules files, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, are saved the same way under the name `global-rules`: at the end of a turn that changed either, run `sg.py autosave global-rules --mine <the files you changed> -m "rules: <what changed>"`. It prints the changed lines; show them to Ivan with the commit link.
+
+Every other file in `~/.dotfiles` (not a skill, not the archive, not the rules files: `AGENTS.md`, `README.md`, `bin/`, the Stow packages and so on) is saved the same way under the name `dotfiles`: at the end of a turn that changed any, run `sg.py autosave dotfiles --mine <the files you changed> -m "<what changed>"`.
+
 ## Gotchas
 
 - Skills live in `~/.dotfiles/agents/.agents/skills/`. Never write into `~/.claude/skills` or `~/.codex/skills`; `sg.py link` makes those links.

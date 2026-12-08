@@ -36,7 +36,7 @@ Stow packages: `zsh p10k git mise agents claude codex`. `~/.agents/skills`, `~/.
 - Never write skills into `~/.codex/skills`, `~/.claude/skills` or a project `.claude/skills`. Those are mirrors.
 - Third-party skills are vendored here. If an installer drops one elsewhere, move it into `agents/.agents/skills/`, restow and sync.
 - When a skill needs something outside its folder (CLI, app, model, MCP server, account), say so in its `SKILL.md` with the install command, and add or update its row in README.md under "Skills that need extra tools".
-- Archive and restore: `skill-god archive|restore <name>`. These are local only. Publishing goes through `skill-god sync`.
+- Archive and restore: `skill-god archive|restore <name>`. These are local only. They reach GitHub through skill-god's autosave or `skill-god sync`.
 
 ### How each agent discovers skills
 
@@ -49,7 +49,7 @@ Stow packages: `zsh p10k git mise agents claude codex`. `~/.agents/skills`, `~/.
 
 ## Commit and push
 
-- **Commit and push only when Ivan asks.** For skills, use `skill-god sync`, which shows status and does only the option he picks.
+- **Never run `git commit` or `git push` here by hand.** Every save goes through skill-god. At the end of a turn that changed files, run `python3 ~/.agents/skills/skill-god/scripts/sg.py autosave <name> --mine <the files you changed> -m "<what changed>"`. The name is a skill's name, `global-rules` (the two global rules files) or `dotfiles` (any other file in this repo). Anything left over goes through `skill-god sync`, which shows status and does only the option Ivan picks.
 - No AI-attribution trailers (`Co-Authored-By: Claude` etc.) in commit messages.
 - The pre-commit hook runs `bin/skills-selfcheck`. Fix failures; don't bypass with `--no-verify`.
 - The same hook rewrites `.github/skills.json` (the README's skill-count badge) and stages it. Never write a skill count into README.md, this file or the GitHub description; the badge is the only place it lives.

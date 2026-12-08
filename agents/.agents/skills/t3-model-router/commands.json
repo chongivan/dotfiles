@@ -42,12 +42,44 @@
       "how": "script:log"
     },
     {
+      "name": "decide",
+      "short": "d",
+      "args": "<task type>",
+      "what": "For agents before using tools on a message: record the task type and print the one thing to do about model and effort.",
+      "gist": "",
+      "how": "script:decide"
+    },
+    {
+      "name": "hold",
+      "short": "ho",
+      "args": "[on <why> | off]",
+      "what": "Keep this chat on its current model and effort until `hold off`; alone, show whether a hold is on.",
+      "gist": "pause routing",
+      "how": "text"
+    },
+    {
+      "name": "checks",
+      "short": "ck",
+      "args": "",
+      "what": "Show which routes the gate has taken in real chats, and whether each long-chat handoff to a helper passed or failed.",
+      "gist": "gate results",
+      "how": "script:checks"
+    },
+    {
       "name": "advise",
       "short": "a",
       "args": "",
-      "what": "For agents at the start of a task: print the limits, the task table and how to adjust for usage right now.",
+      "what": "For agents: print the limits, the full task table and how to adjust for usage right now.",
       "gist": "",
       "how": "script:advise"
+    },
+    {
+      "name": "install",
+      "short": "in",
+      "args": "",
+      "what": "For agents on a new Mac: add the gate's two hook entries to Claude's and Codex's settings.",
+      "gist": "",
+      "how": "script:install"
     },
     {
       "name": "selfcheck",

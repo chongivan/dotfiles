@@ -13,6 +13,9 @@
   sg.py sync                         check every skill, the links and what is not on GitHub; changes nothing, lists options
   sg.py save [skill ...]             an option of sync: look for secrets, commit those skills (or all), push
   sg.py autosave <skill ...> --mine <file ...>   save what this chat changed, only if every check passes
+
+"global-rules" is the name for the two global rules files (RULES below); save and autosave take it like a skill name.
+"dotfiles" is the name for every other file in the repository (not a skill, not the archive, not RULES).
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
@@ -31,8 +34,16 @@ def die(msg):
     print(msg, file=sys.stderr); sys.exit(1)
 
 
-def run(*cmd, cwd=None):
-    return subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
+RULES = ('claude/.claude/CLAUDE.md', 'codex/.codex/AGENTS.md')   # the global rules files, from the repository root
+RULES_NAME = 'global-rules'
+DOTFILES_NAME = 'dotfiles'                 # every other file in the repository
+RESERVED = (RULES_NAME, DOTFILES_NAME)
+BADGE = '.github/skills.json'              # rewritten and staged by the commit hook; never a change of its own
+
+
+def run(*cmd, cwd=None, env=None):
+    return subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True,
+                          env={**os.environ, **env} if env else None)
 
 
 def repo():
@@ -208,6 +219,7 @@ exec python3 "$sg" selfcheck {name} --check
 def cmd_new(a):
     name = a.name.lower()
     if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', name): die('A skill name is lowercase letters, digits and hyphens.')
+    if name in RESERVED: die(f'{name} is taken: it is a save name (global-rules: the global rules files; dotfiles: every other repository file).')
     what = a.what.strip().rstrip('.') + '.'
     if "'" in what: die("No apostrophes in --what (it goes inside a single-quoted line); use ’ or reword.")
     base = (Path(a.project).resolve() / '.agents' / 'skills') if a.project else SKILLS
@@ -388,16 +400,25 @@ def cmd_restore(a):
 
 
 def changed_skill(path, rel):
+    """The save name of a changed file: its skill, global-rules or dotfiles."""
+    if str(path) in RULES: return RULES_NAME
     path = Path(path)
-    base = ARCHIVE if path.parts[0] == str(ARCHIVE) else rel
-    return path.relative_to(base).parts[0]
+    if path.parts[0] == str(ARCHIVE): return path.relative_to(ARCHIVE).parts[0]
+    if rel in path.parents: return path.relative_to(rel).parts[0]
+    return DOTFILES_NAME
+
+
+def save_path(p, rel):
+    """What to hand git for a changed file: the file itself, or the whole folder of its skill."""
+    if changed_skill(p, rel) in RESERVED: return Path(p)
+    return (ARCHIVE if Path(p).parts[0] == str(ARCHIVE) else rel) / changed_skill(p, rel)
 
 
 def changed_files():
-    """Changed or new files under the skills folder, as paths from the repository root; deleted ones apart."""
+    """Changed or new files in the repository (all but the badge), as paths from the repository root; deleted ones apart."""
     root = repo()
     rel = SKILLS.relative_to(root)
-    r = run('git', 'status', '--porcelain=v1', '--no-renames', '-z', '--untracked-files=all', '--', rel, ARCHIVE, cwd=root)
+    r = run('git', 'status', '--porcelain=v1', '--no-renames', '-z', '--untracked-files=all', '--', '.', f':(exclude){BADGE}', cwd=root)
     live, gone, parts, i = [], [], r.stdout.split('\0'), 0
     while i < len(parts):
         p = parts[i]; i += 1
@@ -477,7 +498,7 @@ def github_inventory(root, rel):
             listed.append(name + note)
         groups.extend([listed, sorted(local - published)])
     pending = run('git', 'diff', '--name-only', '--no-renames', '-z', revision + '...HEAD',
-                  '--', rel, ARCHIVE, cwd=root)
+                  '--', '.', f':(exclude){BADGE}', cwd=root)
     if pending.returncode:
         raise ValueError('Could not compare local commits. ' + pending.stderr.strip())
     return groups, sorted({changed_skill(p, rel) for p in pending.stdout.split('\0') if p})
@@ -599,7 +620,7 @@ def private_values():
                 x = x.strip()
                 if len(x) >= 6 and not x.startswith('<'): vals.add(x)
     email = run('git', 'config', 'user.email', cwd=SKILLS).stdout.strip()
-    if email: vals.add(email)
+    if email and not email.endswith('@users.noreply.github.com'): vals.add(email)   # that address is on every commit already
     return {v.lower() for v in vals}
 
 
@@ -643,15 +664,12 @@ def deep_scan(root, files, size_limit=5_000_000):
 
 
 def unpushed_problems(root, rel):
-    """Older commits on this branch not yet on GitHub: they must touch only skill folders and pass the same checks."""
+    """Older commits on this branch not yet on GitHub: they must pass the same checks."""
     if run('git', 'rev-parse', '@{u}', cwd=root).returncode: return [], 0
     n = int(run('git', 'rev-list', '--count', '@{u}..HEAD', cwd=root).stdout.strip() or 0)
     if not n: return [], 0
     probs = []
     files = [x for x in run('git', 'diff', '--name-only', '@{u}..HEAD', cwd=root).stdout.split('\n') if x]
-    for x in files:
-        if not (x.startswith(str(rel) + '/') or x.startswith(str(ARCHIVE) + '/')):
-            probs.append(f'an unpushed commit changes {x}, which is outside the skills folder')
     added = [l[1:] for l in run('git', 'diff', '-U0', '@{u}..HEAD', cwd=root).stdout.splitlines() if l.startswith('+') and not l.startswith('+++')]
     blob, priv = '\n'.join(added), private_values()
     for what, rx in SECRETS:
@@ -672,7 +690,7 @@ def unpushed_problems(root, rel):
 
 def tidy_badge(root):
     """The commit hook re-stages .github/skills.json while a path-limited commit runs, leaving a stale copy staged. Unstage it when the file already matches the commit."""
-    b = '.github/skills.json'
+    b = BADGE
     if (root / b).exists() and run('git', 'diff', '--quiet', 'HEAD', '--', b, cwd=root).returncode == 0:
         run('git', 'reset', '-q', '--', b, cwd=root)
 
@@ -694,7 +712,7 @@ def cmd_save(a):
         print('\n'.join(hits)); die('save stopped: these look like secrets or are too big. Nothing was saved.')
     remote = run('git', 'remote', 'get-url', 'origin', cwd=root).stdout.strip()
     if names:
-        paths = sorted({(ARCHIVE if Path(p).parts[0] == str(ARCHIVE) else rel) / changed_skill(p, rel) for p in live + gone})
+        paths = sorted({save_path(p, rel) for p in live + gone})
         msg = a.message or ('chore(skills): save ' + (', '.join(names) if len(names) <= 4 else f'{len(names)} skills'))
         r = run('git', 'add', '-A', '--', *paths, cwd=root)
         if r.returncode: die('git add failed:\n' + r.stderr)
@@ -735,7 +753,7 @@ def cmd_autosave(a):
         if foreign:
             stopped.append(f'{w}: has changes this chat did not make, so another chat may be working on it: ' + ', '.join(foreign[:5]) + (' …' if len(foreign) > 5 else '')); continue
         d = SKILLS / w
-        if (d / 'commands.json').exists():
+        if w not in RESERVED and (d / 'commands.json').exists():
             bad, _, _ = check_skill(d, True)
             if bad: stopped.append(f'{w}: its selfcheck fails: ' + '; '.join(bad)); continue
         hits = deep_scan(root, [p for p in files if p in live], size_limit=1_000_000)
@@ -749,6 +767,12 @@ def cmd_autosave(a):
     paths = sorted({str(p) for _, fs in ok for p in fs})
     names_ok = [w for w, _ in ok]
     msg = a.message or ('chore(skills): save ' + ', '.join(names_ok))
+    if RULES_NAME in names_ok:
+        d = run('git', 'diff', 'HEAD', '-U0', '--no-color', '--', *RULES, cwd=root).stdout.splitlines()
+        shown = [l[6:] + ':' if l.startswith('+++ b/') else '  ' + l for l in d
+                 if l.startswith('+++ b/') or (l[:1] in '+-' and not l.startswith(('+++', '---')))]
+        print('Changed lines in the global rules (show these to Ivan):')
+        print('\n'.join(shown[:80]) + (f'\n  … and {len(shown) - 80} more' if len(shown) > 80 else ''))
     r = run('git', 'add', '-A', '--', *paths, cwd=root)
     if r.returncode: die('git add failed, nothing saved:\n' + r.stderr)
     r = run('git', 'commit', '-m', msg, '--', *paths, cwd=root)

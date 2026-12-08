@@ -53,6 +53,7 @@ How to read a request:
 
 ## Gotchas
 
+- **Background music only, never sound effects.** Short UI sounds (taps, clicks, misses) made with this skill were rejected by ear (Ivan, 8 December 2026: "horrible for ui sfx"). Make those in code with Web Audio or take them from free CC0 packs instead.
 - A note outside an instrument's range is silent. `validate` fails on it; never ignore that.
 - Only libraries in `catalogue.toml` with an allowed licence may be used. Do not add a library without reading its licence file. Sonatina is deliberately absent: its licence forbids use in advertising.
 - An instrument that is not in the catalogue can still be used as `"library:Path/File.sfz"`. Find them with `ms.py libs --remote <library> [word]`. Add the good ones to `catalogue.toml`.

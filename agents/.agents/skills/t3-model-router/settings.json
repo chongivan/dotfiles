@@ -65,5 +65,9 @@
     "remind_reset_days": 5,
     "stale_minutes": 30,
     "sinking_margin": 15
+  },
+  "gate": {
+    "on": true,
+    "long_chat_tokens": 150000
   }
 }
